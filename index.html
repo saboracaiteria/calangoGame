@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -199,10 +199,8 @@
         }
         .btn-desert:active { transform: translateY(3px); box-shadow: 0 3px 0 #78350f; }
 
-        @media (min-width: 768px) {
-            body:not(.touch-device):not(.show-controls-desktop) .mobile-controls { display: none !important; }
-            body.custom-mode-active .mobile-controls { display: block !important; }
-        }
+        /* Controles sempre visíveis durante o jogo (celular deitado passa de 768px) */
+        body.custom-mode-active .mobile-controls { display: block !important; }
 
         .customizing {
             outline: 2px dashed #eab308 !important;
@@ -215,10 +213,125 @@
             outline: 3px solid #3b82f6 !important;
             box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
         }
+
+        /* ===== MELHORIAS: tela inicial, botões fixos e gráfico ===== */
+        canvas { image-rendering: auto; filter: saturate(1.18) contrast(1.06) brightness(1.03); }
+        #startScreen {
+            background:
+              radial-gradient(ellipse 80% 55% at 50% 108%, rgba(249,115,22,.55), transparent 60%),
+              radial-gradient(ellipse 60% 40% at 82% 8%, rgba(251,191,36,.35), transparent 60%),
+              linear-gradient(180deg, #1e1b4b 0%, #7c2d12 46%, #b45309 72%, #451a03 100%) !important;
+            backdrop-filter: none;
+            justify-content: center;
+            gap: clamp(6px, 1.6vh, 16px);
+            padding: 10px 14px;
+            overflow: hidden;
+        }
+        #startScreen::before, #startScreen::after {
+            content: "🌵"; position: absolute; bottom: 2vh; font-size: clamp(52px, 14vh, 110px);
+            filter: drop-shadow(0 10px 14px rgba(0,0,0,.55)); pointer-events: none; opacity: .95;
+        }
+        #startScreen::before { left: 2vw; }
+        #startScreen::after { right: 2vw; transform: scaleX(-1); }
+        #startScreen h1 {
+            font-size: clamp(2rem, 11vh, 4.6rem) !important;
+            background: linear-gradient(180deg, #fef9c3 0%, #fde047 34%, #f97316 68%, #dc2626 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent !important;
+            filter: drop-shadow(0 4px 0 rgba(69,26,3,.9)) drop-shadow(0 12px 22px rgba(0,0,0,.55));
+            letter-spacing: .02em;
+        }
+        #startScreen .premium-card {
+            background: rgba(20,10,2,.62) !important; border: 1px solid rgba(251,191,36,.35) !important;
+            border-radius: 16px !important; box-shadow: 0 10px 26px rgba(0,0,0,.45) !important;
+        }
+        #startScreen button { border-radius: 16px !important; }
+        #startScreen button[onclick*="startGame('normal')"] {
+            font-size: clamp(15px, 2.6vh, 20px) !important; padding: 14px 10px !important;
+            background: linear-gradient(180deg, #4ade80, #16a34a) !important;
+            border-bottom: 6px solid #14532d !important;
+            box-shadow: 0 14px 30px rgba(22,163,74,.45) !important;
+        }
+        /* Botões do jogo FIXOS nos cantos certos (com área segura do celular) */
+        #mobileControls { position: fixed !important; inset: 0 !important; z-index: 100 !important; }
+        #mobileMoves {
+            position: fixed !important; left: max(14px, env(safe-area-inset-left));
+            bottom: max(16px, env(safe-area-inset-bottom)); top: auto; right: auto;
+        }
+        #mobileActions {
+            position: fixed !important; right: max(14px, env(safe-area-inset-right));
+            bottom: max(16px, env(safe-area-inset-bottom)); top: auto; left: auto;
+        }
+        #mobileSpecials {
+            position: fixed !important; left: max(14px, env(safe-area-inset-left));
+            top: 76px; bottom: auto; right: auto;
+        }
+        #btnPause { position: fixed !important; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); z-index: 120; }
+        #lifeHUD { position: fixed !important; top: max(10px, env(safe-area-inset-top)); left: 58px; }
+        #scoreHUD { position: fixed !important; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+        #coinHUD { position: fixed !important; top: 74px; right: max(12px, env(safe-area-inset-right)); }
+        #mobileMoves button, #mobileActions button, #mobileSpecials button {
+            touch-action: none; -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 8px 22px rgba(0,0,0,.5) !important;
+        }
+        #btnJump { background: linear-gradient(180deg, rgba(74,222,128,.85), rgba(22,163,74,.85)) !important; color: #fff !important; }
+        #btnDuck { background: linear-gradient(180deg, rgba(56,189,248,.75), rgba(2,132,199,.75)) !important; color: #fff !important; }
+
+        /* ===== v2 pelos prints: nada cortado na tela deitada ===== */
+        #startScreen { height: 100dvh; max-height: 100dvh; }
+        @media (orientation: landscape) and (max-height: 560px) {
+            #startScreen { gap: 5px; padding: 6px 12px; }
+            #startScreen h1 { font-size: clamp(1.5rem, 8.5vh, 2.6rem) !important; line-height: .95 !important; }
+            #startScreen button { padding-top: 7px !important; padding-bottom: 7px !important; }
+            #startScreen button[onclick*="startGame('normal')"] { padding: 10px !important; }
+            #startScreen::before, #startScreen::after { font-size: 54px; bottom: 0; }
+        }
+        #scoreHUD, #coinHUD { max-width: 34vw; }
+        #txtScore { font-size: clamp(18px, 4.5vh, 28px) !important; }
+        #mobileActions { right: max(20px, env(safe-area-inset-right)); }
+        #mobileMoves { left: max(20px, env(safe-area-inset-left)); }
+
+        /* ===== v3: tela inicial compacta deitada, todos os cards visíveis ===== */
+        @media (orientation: landscape) and (max-height: 620px) {
+            #startScreen {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                grid-template-areas: "titulo botoes" "recorde botoes" "rodape rodape";
+                align-content: center; justify-items: center;
+                column-gap: 18px; row-gap: 4px;
+                padding: 6px 16px; overflow-y: auto;
+            }
+            #startScreen > div:nth-child(1) { grid-area: titulo; }
+            #startScreen > div:nth-child(2) { grid-area: recorde; transform: scale(.88); }
+            #startScreen > div:nth-child(3) { grid-area: botoes; width: 100%; max-width: 300px; gap: 5px !important; }
+            #startScreen > div:nth-child(4) { grid-area: rodape; }
+            #startScreen h1 { font-size: clamp(1.4rem, 9vh, 2.4rem) !important; line-height: .95 !important; }
+            #startScreen button { padding-top: 6px !important; padding-bottom: 6px !important; margin-top: 0 !important; margin-bottom: 0 !important; }
+            #startScreen button[onclick*="startGame('normal')"] { padding: 9px !important; font-size: 15px !important; }
+            #startScreen::before, #startScreen::after { font-size: 40px; opacity: .55; }
+        }
+
+        /* Botões de ação SÓ durante o jogo, nunca na tela inicial */
+        .hidden { display: none !important; }
+
+        /* Telas escondidas somem de verdade, mesmo com layout em grade/flex */
+        #startScreen.hidden, #pauseScreen.hidden, #shopScreen.hidden,
+        #gameOverScreen.hidden, #reviveScreen.hidden { display: none !important; }
+
+        #tagIde {
+            position: fixed; left: 10px; top: 46%; transform: translateY(-50%);
+            z-index: 95; max-width: 168px; text-align: center; line-height: 1.35;
+            background: rgba(2,32,71,.78); color: #7dd3fc; border: 1px solid rgba(125,211,252,.6);
+            border-radius: 14px; padding: 7px 10px; font-size: 11px; font-weight: 700;
+            text-decoration: none; opacity: .9; backdrop-filter: blur(4px);
+            box-shadow: 0 6px 18px rgba(0,0,0,.45);
+        }
+        #tagIde:active { opacity: 1; }
     </style>
 </head>
 <body class="w-full flex flex-col items-center justify-center relative bg-black">
     <div class="vignette"></div>
+    <a id="tagIde" href="https://saboracaiteria.github.io/AI-Coding-IDE/" target="_blank" rel="noopener">✨ Gostou? Crie seu mundo no AI Coding IDE →</a>
+    
 
     <!-- Portrait Warning Overlay -->
     <div id="portraitOverlay">
@@ -232,14 +345,14 @@
 
     <!-- Layout Customizer Overlay / Toolbar -->
     <div id="layoutCustomizerPanel" class="hidden absolute top-4 left-1/2 -translate-x-1/2 bg-slate-900/95 border-2 border-yellow-500/40 rounded-2xl p-4 flex flex-col items-center gap-3 z-[1000] shadow-2xl pointer-events-auto backdrop-blur-md min-w-[280px]">
-        <div class="text-[10px] font-black text-yellow-400 uppercase tracking-widest">⚙️ CUSTOMIZE UI</div>
+        <div class="text-[10px] font-black text-yellow-400 uppercase tracking-widest">⚙️ PERSONALIZAR BOTÕES</div>
         <div class="flex gap-2">
-            <button onclick="adjustActiveScale(0.1)" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold border border-white/10 active:scale-95 transition-all">➕ SCALE</button>
-            <button onclick="adjustActiveScale(-0.1)" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold border border-white/10 active:scale-95 transition-all">➖ SCALE</button>
+            <button onclick="adjustActiveScale(0.1)" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold border border-white/10 active:scale-95 transition-all">➕ TAMANHO</button>
+            <button onclick="adjustActiveScale(-0.1)" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold border border-white/10 active:scale-95 transition-all">➖ TAMANHO</button>
         </div>
         <div class="flex gap-2 w-full">
-            <button onclick="resetCustomLayout()" class="flex-1 px-3 py-2 bg-red-600/80 hover:bg-red-600 text-white rounded-xl text-[9px] font-black tracking-wider uppercase active:scale-95 transition-all">RESET</button>
-            <button onclick="toggleLayoutCustomMode(false)" class="flex-1 px-3 py-2 bg-green-600/80 hover:bg-green-600 text-white rounded-xl text-[9px] font-black tracking-wider uppercase active:scale-95 transition-all">SAVE</button>
+            <button onclick="resetCustomLayout()" class="flex-1 px-3 py-2 bg-red-600/80 hover:bg-red-600 text-white rounded-xl text-[9px] font-black tracking-wider uppercase active:scale-95 transition-all">REDEFINIR</button>
+            <button onclick="toggleLayoutCustomMode(false)" class="flex-1 px-3 py-2 bg-green-600/80 hover:bg-green-600 text-white rounded-xl text-[9px] font-black tracking-wider uppercase active:scale-95 transition-all">SALVAR</button>
         </div>
     </div>
 
@@ -257,15 +370,15 @@
         <div class="absolute top-16 left-3 md:top-24 md:left-12 flex flex-col gap-1 md:gap-2 pointer-events-none">
             <!-- Missão e XP - OCULTOS NO MOBILE -->
             <div id="missionHUD" class="hud-panel hidden md:flex flex-col gap-1 border-orange-500/20 pointer-events-auto">
-                <span class="text-[8px] text-orange-400 font-bold uppercase tracking-widest opacity-80" t="objective">OBJECTIVE</span>
-                <span id="txtMission" class="text-[10px] text-white font-black tracking-tight uppercase">Jump 30x</span>
+                <span class="text-[8px] text-orange-400 font-bold uppercase tracking-widest opacity-80" t="objective">OBJETIVO</span>
+                <span id="txtMission" class="text-[10px] text-white font-black tracking-tight uppercase">Pule 30x</span>
                 <div class="w-full h-1 bg-white/5 rounded-full overflow-hidden mt-1">
                     <div id="barMission" class="h-full bg-orange-500 w-0 shadow-[0_0_10px_#f97316]"></div>
                 </div>
             </div>
             <div id="xpHUD" class="hud-panel hidden md:flex flex-col gap-1 border-green-500/20 pointer-events-auto">
                 <div class="flex justify-between items-center">
-                    <span class="text-[8px] text-green-400 font-bold uppercase tracking-widest opacity-80"><span t="level">LEVEL</span> <span id="txtLevel">1</span></span>
+                    <span class="text-[8px] text-green-400 font-bold uppercase tracking-widest opacity-80"><span t="level">NÍVEL</span> <span id="txtLevel">1</span></span>
                     <span id="txtXPProgress" class="text-[7px] text-white/50 font-medium tracking-tighter">0/1000</span>
                 </div>
                 <div class="w-full h-1 bg-white/5 rounded-full overflow-hidden mt-1">
@@ -280,7 +393,7 @@
 
         <!-- HUD de Score Premium -->
         <div id="scoreHUD" class="hud-panel flex flex-col items-end gap-0 border-white/10 shadow-[0_4px_30px_rgba(255,255,255,0.05)] min-w-[100px] absolute top-3 right-3 md:top-10 md:right-12 pointer-events-auto scale-90 md:scale-100 origin-top-right transition-shadow duration-300">
-            <span class="text-[8px] text-white/40 font-bold uppercase tracking-widest" t="points">SCORE</span>
+            <span class="text-[8px] text-white/40 font-bold uppercase tracking-widest" t="points">PONTOS</span>
             <span id="txtScore" class="text-white font-black text-2xl md:text-3xl drop-shadow-glow">00000</span>
         </div>
         <!-- HUD de Moedas Premium -->
@@ -297,8 +410,8 @@
         <div id="gameOverScreen" class="absolute inset-0 flex flex-col items-center justify-center hidden z-30 modal-bg">
             <div class="premium-card p-10 flex flex-col items-center max-w-sm w-full border-red-500/20">
                 <h2 class="text-5xl font-black text-red-500 mb-2 text-center pixel-font drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]" t="game_over">CRASH!</h2>
-                <p id="finalScore" class="text-2xl text-white/90 mb-1 font-bold">POINTS: 0</p>
-                <p id="bestScoreText" class="text-sm text-yellow-400/80 mb-8 font-medium">BEST: 0</p>
+                <p id="finalScore" class="text-2xl text-white/90 mb-1 font-bold">PONTOS: 0</p>
+                <p id="bestScoreText" class="text-sm text-yellow-400/80 mb-8 font-medium">RECORDE: 0</p>
                 
                 <div class="flex flex-col w-full gap-4">
                     <button onclick="startGame()" class="w-full py-4 btn-acid font-black rounded-xl text-lg uppercase tracking-wider" t="restart">Restart</button>
@@ -311,15 +424,15 @@
         <div id="startScreen" class="absolute inset-0 flex flex-col items-center justify-center gap-5 sm:gap-6 z-40 modal-bg overflow-y-auto p-2 shadow-[inset_0_0_150px_rgba(0,0,0,1)]">
             <div class="relative flex flex-col items-center shrink-0">
                 <h1 class="text-[clamp(1.2rem,10vh,3.5rem)] font-black text-yellow-400 sm:text-transparent bg-clip-text bg-gradient-to-b from-yellow-300 via-orange-500 to-red-600 animate-fast-pulse text-center leading-[0.8] pixel-font drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] px-4">
-                    CALANGO<br>RUN
+                    🦎 CALANGO<br>RUN
                 </h1>
-                <p class="text-[6px] text-white/30 font-black tracking-[0.3em] uppercase pixel-font mt-0.5">Brazilian Game</p>
+                <p class="text-[6px] text-white/30 font-black tracking-[0.3em] uppercase pixel-font mt-0.5">Jogo Brasileiro</p>
                 <div class="absolute -top-2 -right-2 bg-red-600 text-white text-[6px] px-2 py-0.5 font-black pixel-font -rotate-12 shadow-2xl border border-red-400 animate-bounce">DELUXE</div>
             </div>
             
             <div class="flex flex-row items-center justify-center gap-2 shrink-0 scale-90">
                 <div class="premium-card px-3 py-1.5 flex flex-col items-center gap-0 min-w-[100px] bg-black/60 border-white/5">
-                    <p class="text-white/30 text-[5px] uppercase font-black tracking-widest">Record</p>
+                    <p class="text-white/30 text-[5px] uppercase font-black tracking-widest">Recorde</p>
                     <p class="text-yellow-400 text-sm font-black pixel-font" id="menuHighScore">0</p>
                     <div class="flex items-center gap-1 opacity-60">
                         <span class="w-2.5 h-2.5 rounded-full bg-yellow-500 border border-yellow-700 flex items-center justify-center text-[5px] text-black font-bold">C</span>
@@ -330,7 +443,7 @@
                 <div class="flex items-center justify-between w-28 bg-white/5 rounded-lg p-1 border border-white/5">
                     <button onclick="changeStage(-1)" class="w-6 h-6 bg-white/5 hover:bg-white/10 rounded text-white font-black active:scale-90 transition-transform">&lt;</button>
                     <div class="flex flex-col items-center">
-                        <span class="text-white/20 text-[5px] font-black uppercase tracking-tighter">LVL</span>
+                        <span class="text-white/20 text-[5px] font-black uppercase tracking-tighter">FASE</span>
                         <span class="text-white font-black text-[9px] uppercase" id="lblStage">1</span>
                     </div>
                     <button onclick="changeStage(1)" class="w-6 h-6 bg-white/5 hover:bg-white/10 rounded text-white font-black active:scale-90 transition-transform">&gt;</button>
@@ -340,44 +453,37 @@
             <div class="flex flex-col gap-1.5 w-full max-w-[220px] shrink-0">
                 <button id="btnLogin" onclick="CrazyGamesEngine.showAuth()" class="w-full py-2 bg-blue-600/30 hover:bg-blue-600 text-blue-100 font-bold rounded-lg border border-blue-500/30 transition-all active:scale-95 active:translate-y-[1px] text-[8px] uppercase tracking-widest mb-2 flex items-center justify-center gap-2">
                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"/></svg>
-                    LOGIN / PROFILE
+                    ENTRAR / PERFIL
                 </button>
 
                 <button onclick="startGame('normal')" class="w-full py-3 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white font-black rounded-xl shadow-lg border-b-4 border-emerald-800 active:border-b-0 active:translate-y-[4px] active:scale-[0.98] transition-all duration-75 uppercase tracking-tighter text-sm animate-[pulse_2s_infinite]" t="play">
-                    START ADVENTURE
+                    INICIAR AVENTURA
                 </button>
                 <div class="grid grid-cols-2 gap-1.5">
                     <button onclick="startGame('expert')" class="py-1.5 bg-white/5 hover:bg-white/10 text-white font-bold rounded-lg border border-white/5 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center">
-                        <span class="text-[5px] opacity-40 uppercase">HARD</span>
-                        <span class="text-[7px] tracking-widest uppercase">EXPERT</span>
+                        <span class="text-[5px] opacity-40 uppercase">DIFÍCIL</span>
+                        <span class="text-[7px] tracking-widest uppercase">ESPECIALISTA</span>
                     </button>
                     <button onclick="CrazyGamesEngine.inviteFriend()" class="py-1.5 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 font-bold rounded-lg border border-blue-500/20 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center">
-                        <span class="text-[5px] opacity-40 uppercase">SHARE</span>
-                        <span class="text-[7px] tracking-widest uppercase">INVITE</span>
+                        <span class="text-[5px] opacity-40 uppercase">COMPARTILHAR</span>
+                        <span class="text-[7px] tracking-widest uppercase">CONVIDAR</span>
                     </button>
                     <button onclick="openShop()" class="py-1.5 bg-white/5 hover:bg-white/10 text-white font-bold rounded-lg border border-white/5 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center col-span-2">
-                        <span class="text-[5px] opacity-40 uppercase">SKINS</span>
-                        <span class="text-[7px] tracking-widest uppercase">SHOP</span>
+                        <span class="text-[5px] opacity-40 uppercase">VISUAIS</span>
+                        <span class="text-[7px] tracking-widest uppercase">LOJA</span>
                     </button>
                 </div>
                 <button id="btnFullscreen" onclick="requestFullscreenMobile()" class="w-full py-2 bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-white font-black rounded-xl border-b-4 border-amber-800 active:border-b-0 active:translate-y-[4px] active:scale-[0.98] transition-all duration-75 text-[8px] uppercase tracking-widest mt-2 flex items-center justify-center gap-2">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75v4.5m0-4.5h-4.5m4.5 0L15 9m5.25 11.25v-4.5m0 4.5h-4.5m4.5 0L15 15"/>
                     </svg>
-                    <span t="fullscreen_btn">FULLSCREEN</span>
+                    <span t="fullscreen_btn">TELA CHEIA</span>
                 </button>
-                <a href="https://github.com/saboracaiteria/calangoGame/releases/latest/download/app-debug.apk" class="w-full py-2 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white font-black rounded-xl border-b-4 border-indigo-800 active:border-b-0 active:translate-y-[4px] active:scale-[0.98] transition-all duration-75 text-[8px] uppercase tracking-widest mt-2 flex items-center justify-center gap-2 text-center decoration-none">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/>
-                    </svg>
-                    <span t="download_apk">DOWNLOAD ANDROID (APK)</span>
-                </a>
             </div>
 
             <div class="flex flex-col items-center gap-2 shrink-0">
                 <div class="flex flex-col gap-2 w-full max-w-[280px]">
-                    <button id="btnLang" onclick="toggleLanguage()" class="w-full h-10 bg-slate-800/80 hover:bg-slate-700 text-white font-bold rounded-xl border-b-4 border-slate-900 transition-all active:translate-y-1 active:border-b-0 flex items-center justify-center gap-2">🇺🇸 EN</button>
-                    <p class="text-[8px] text-slate-500 uppercase tracking-widest text-center mt-1">By playing you agree to our <br> Privacy Policy & Terms of Service</p>
+                    <p class="text-[8px] text-slate-500 uppercase tracking-widest text-center mt-1">Jogue no navegador, sem baixar nada.<br>Feito no Brasil 🇧🇷</p>
                 </div>
             </div>
         </div>
@@ -386,7 +492,7 @@
         <div id="shopScreen" class="absolute inset-0 flex flex-col items-center justify-start hidden z-50 p-6 overflow-y-auto modal-bg">
             <div class="w-full max-w-lg mb-8 mt-4 flex items-center justify-between">
                 <div class="flex flex-col">
-                    <h2 class="text-4xl text-yellow-400 font-black pixel-font drop-shadow-glow" t="shop_title">SHOP</h2>
+                    <h2 class="text-4xl text-yellow-400 font-black pixel-font drop-shadow-glow" t="shop_title">LOJA</h2>
                     <p class="text-[10px] text-white/40 uppercase font-bold tracking-[0.2em]" t="shop_subtitle">Equipment & Styles</p>
                 </div>
                 <div class="premium-card px-4 py-2 flex items-center gap-2 border-yellow-500/30">
@@ -397,7 +503,7 @@
             
             <!-- Live Character Preview Area -->
             <div class="w-full max-w-lg mb-4 flex flex-col items-center justify-center premium-card p-4 border-yellow-500/20 bg-black/40 shadow-inner">
-                <span class="text-[8px] text-yellow-400 font-bold uppercase tracking-widest mb-2">LIVE CHARACTER PREVIEW</span>
+                <span class="text-[8px] text-yellow-400 font-bold uppercase tracking-widest mb-2">PRÉVIA DO PERSONAGEM</span>
                 <div class="relative w-48 h-32 bg-slate-950/60 rounded-xl border border-white/10 overflow-hidden flex items-center justify-center">
                     <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:10px_10px]"></div>
                     <canvas id="shopPreviewCanvas" width="180" height="110" class="relative z-10"></canvas>
@@ -442,7 +548,7 @@
                 <h2 class="text-5xl text-yellow-400 text-center font-black pixel-font drop-shadow-glow" t="pause">PAUSE</h2>
                 <div class="flex flex-col gap-4 w-full min-w-[200px]">
                     <button onclick="togglePause()" class="w-full py-5 bg-yellow-400 hover:bg-yellow-300 text-black font-black rounded-2xl shadow-xl transition-all uppercase tracking-widest" t="continue">CONTINUE</button>
-                    <button onclick="toggleLayoutCustomMode(true);" class="w-full py-3 bg-blue-600/80 hover:bg-blue-500 text-white font-bold rounded-xl border-b-4 border-blue-900 transition-all active:translate-y-1 active:border-b-0 text-xs uppercase" t="customize_ui">⚙️ CUSTOMIZE UI</button>
+                    <button onclick="toggleLayoutCustomMode(true);" class="w-full py-3 bg-blue-600/80 hover:bg-blue-500 text-white font-bold rounded-xl border-b-4 border-blue-900 transition-all active:translate-y-1 active:border-b-0 text-xs uppercase" t="customize_ui">⚙️ PERSONALIZAR BOTÕES</button>
                     <button onclick="CrazyGamesEngine.inviteFriend()" class="w-full py-3 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 font-bold rounded-xl border border-blue-500/20 transition-all text-xs uppercase" t="invite">INVITE FRIENDS</button>
                     <button onclick="goToStartScreen()" class="w-full py-3 bg-white/5 hover:bg-white/10 text-white/60 font-bold rounded-xl transition-colors text-sm uppercase" t="exit">EXIT</button>
                 </div>
@@ -476,25 +582,25 @@
 
     <div id="mobileControls" class="mobile-controls absolute inset-0 w-full h-full pointer-events-none hidden z-[100]">
         <!-- Movimentos (Seta Esquerda e Direita) -->
-        <div id="mobileMoves" class="absolute bottom-6 left-6 flex gap-2 pointer-events-auto scale-95 origin-bottom-left transition-shadow duration-300" style="padding-bottom: env(safe-area-inset-bottom);">
-            <button id="btnLeft" class="w-16 h-14 bg-white/10 text-white rounded-xl font-black border border-white/10 shadow-xl flex items-center justify-center text-xl pointer-events-auto">&lt;</button>
-            <button id="btnRight" class="w-16 h-14 bg-white/10 text-white rounded-xl font-black border border-white/10 shadow-xl flex items-center justify-center text-xl pointer-events-auto">&gt;</button>
+        <div id="mobileMoves" class="absolute bottom-6 left-6 flex gap-3 pointer-events-auto scale-100 origin-bottom-left transition-shadow duration-300" style="padding-bottom: env(safe-area-inset-bottom);">
+            <button id="btnLeft" class="w-16 h-16 bg-black/60 text-amber-400 rounded-2xl font-black border-2 border-amber-500/40 shadow-2xl backdrop-blur-md flex items-center justify-center text-2xl active:bg-amber-500 active:text-black pointer-events-auto">&lt;</button>
+            <button id="btnRight" class="w-16 h-16 bg-black/60 text-amber-400 rounded-2xl font-black border-2 border-amber-500/40 shadow-2xl backdrop-blur-md flex items-center justify-center text-2xl active:bg-amber-500 active:text-black pointer-events-auto">&gt;</button>
         </div>
         <!-- Especiais (Língua e Instinto) -->
-        <div id="mobileSpecials" class="absolute bottom-24 left-6 flex gap-2 pointer-events-auto scale-95 origin-bottom-left transition-shadow duration-300" style="padding-bottom: env(safe-area-inset-bottom);">
-            <button id="btnHook" class="w-14 h-14 bg-white/5 text-amber-400 rounded-full font-black border border-amber-500/20 shadow-xl backdrop-blur-sm flex items-center justify-center text-lg pointer-events-auto">👅</button>
-            <button id="btnFocus" class="w-14 h-14 bg-white/5 text-orange-400 rounded-full font-black border border-orange-500/20 shadow-xl backdrop-blur-sm flex items-center justify-center text-lg pointer-events-auto">👁️</button>
+        <div id="mobileSpecials" class="absolute top-20 left-6 flex gap-2 pointer-events-auto scale-100 origin-top-left transition-shadow duration-300">
+            <button id="btnHook" class="w-11 h-11 bg-black/70 text-amber-400 rounded-full font-black border border-amber-500/40 shadow-xl backdrop-blur-md flex items-center justify-center text-base active:scale-95 pointer-events-auto">👅</button>
+            <button id="btnFocus" class="w-11 h-11 bg-black/70 text-orange-400 rounded-full font-black border border-orange-500/40 shadow-xl backdrop-blur-md flex items-center justify-center text-base active:scale-95 pointer-events-auto">👁️</button>
         </div>
         <!-- Ações Principais (Pulo e Deslize) -->
-        <div id="mobileActions" class="absolute bottom-6 right-6 flex flex-col gap-2 pointer-events-auto scale-100 origin-bottom-right transition-shadow duration-300" style="padding-bottom: env(safe-area-inset-bottom);">
-            <button id="btnJump" class="w-24 h-20 bg-green-600/20 text-green-400 rounded-2xl text-[10px] font-black border border-green-500/30 shadow-2xl backdrop-blur-md active:bg-green-600 active:text-white transition-all uppercase px-2 pointer-events-auto" t="jump_btn">JUMP</button>
-            <button id="btnDuck" class="w-24 h-16 bg-white/10 text-white rounded-xl text-[10px] font-black border border-white/10 shadow-xl active:bg-yellow-500 active:text-black transition-all uppercase px-2 pointer-events-auto" t="slide_btn">SLIDE</button>
+        <div id="mobileActions" class="absolute bottom-6 right-6 flex items-center gap-3 pointer-events-auto scale-100 origin-bottom-right transition-shadow duration-300" style="padding-bottom: env(safe-area-inset-bottom);">
+            <button id="btnDuck" class="w-20 h-16 bg-black/60 text-sky-300 rounded-xl text-xs font-black border border-sky-500/40 shadow-xl active:bg-sky-500 active:text-black transition-all uppercase px-2 pointer-events-auto" t="slide_btn">SLIDE</button>
+            <button id="btnJump" class="w-24 h-20 bg-green-600/40 text-green-200 rounded-2xl text-xs font-black border border-green-500/60 shadow-2xl backdrop-blur-md active:bg-green-600 active:text-white transition-all uppercase px-2 pointer-events-auto" t="jump_btn">JUMP</button>
         </div>
     </div>
 
     <script>
         // ==========================================
-        // VIEWPORT ADJUSTMENTS FOR MOBILE FULLSCREEN
+        // VIEWPORT ADJUSTMENTS FOR MOBILE TELA CHEIA
         // ==========================================
         function adjustViewport() {
             let width = window.innerWidth;
@@ -546,6 +652,13 @@
         let isCustomMode = false;
 
         function loadCustomLayout() {
+            // Limpa posições salvas antigas (quebravam os botões) uma única vez
+            try {
+                if (!localStorage.getItem('layout_v3_ok')) {
+                    customizedElementIds.forEach(id => localStorage.removeItem('layout_' + id));
+                    localStorage.setItem('layout_v3_ok', '1');
+                }
+            } catch (e) {}
             if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
                 document.body.classList.add('touch-device');
             }
@@ -697,6 +810,7 @@
             }
             
             function elementTouchDrag(e) {
+                e.preventDefault();
                 const touch = e.touches[0];
                 pos1 = pos3 - touch.clientX;
                 pos2 = pos4 - touch.clientY;
@@ -707,8 +821,9 @@
             
             function updatePosition(dx, dy) {
                 const rect = el.getBoundingClientRect();
-                let newLeft = el.offsetLeft - dx;
-                let newTop = el.offsetTop - dy;
+                el.style.position = 'fixed';
+                let newLeft = rect.left - dx;
+                let newTop = rect.top - dy;
                 
                 newLeft = Math.max(0, Math.min(window.innerWidth - rect.width, newLeft));
                 newTop = Math.max(0, Math.min(window.innerHeight - rect.height, newTop));
@@ -741,7 +856,7 @@
 
         function adjustActiveScale(amount) {
             if (!activeCustomElement) {
-                alert(lang === 'en' ? 'Select an element first by clicking it!' : 'Selecione um elemento clicando nele primeiro!');
+                alert('Selecione um elemento clicando nele primeiro!');
                 return;
             }
             let currentScale = parseFloat(activeCustomElement.dataset.scale) || 1;
@@ -1050,7 +1165,7 @@
 
         const shopItems = {
             skins: [
-                { id: 'skin_verde', name: 'Lagarto Musgo', price: 0, color: '#22c55e', colorDark: '#15803d' },
+                { id: 'skin_verde', name: 'Calango Verde', price: 0, color: '#2ee62e', colorDark: '#16a34a' },
                 { id: 'skin_cinza', name: 'Lagarto de Pedra', price: 0, color: '#94a3b8', colorDark: '#475569' },
                 { id: 'skin_rosa', name: 'Calango do Agreste', price: 0, color: '#f472b6', colorDark: '#be185d' },
                 { id: 'skin_azul', name: 'Lagarto do Rio', price: 30, color: '#3b82f6', colorDark: '#1d4ed8' },
@@ -1922,7 +2037,7 @@
                 ctx.save();
                 ctx.globalAlpha = Math.max(0, this.life);
                 ctx.translate(this.x, this.y);
-                ctx.font = 'bold 24px "Press Start 2P"';
+                ctx.font = '900 26px Outfit, sans-serif';
                 // Text shadow offset (replaces slow shadowBlur)
                 ctx.fillStyle = '#000000';
                 ctx.fillText(this.text, 2, 2);
@@ -2688,158 +2803,149 @@
                 ctx.lineCap = 'round'; ctx.lineJoin = 'round';
                 ctx.globalAlpha = (gameData.eqSkin === 'skin_fantasma') ? 0.7 : 1.0; // Efeito Fantasma
 
-                if (this.isDucking) {
-                    // Tail drawing with gradient
-                    let tailGrad = ctx.createLinearGradient(-w*0.2, h*0.9, w*0.2, h*0.7);
-                    tailGrad.addColorStop(0, colors.dark);
-                    tailGrad.addColorStop(1, colors.main);
-                    ctx.strokeStyle = tailGrad;
-                    ctx.lineWidth = 6;
-                    ctx.beginPath(); ctx.moveTo(w*0.2, h*0.7); ctx.quadraticCurveTo(-w*0.2, h*0.9, -w*0.1, h*0.4);
-                    ctx.stroke();
+                // ===== CALANGO DA IMAGEM: cauda suave de ponta a ponta =====
+                {
+                    const squash = this.isDucking ? 0.66 : 1;
+                    const runPhase = frames * 0.32;
+                    const bob = this.isJumping ? 0 : Math.sin(runPhase * 2) * 1.4;
+                    const baseY = h - 4 + bob;
+                    const bodyY = baseY - 38 * squash;
+                    const main = colors.main, dark = colors.dark;
+                    // Inclinação do corpo no pulo: sobe o focinho, desce equilibrando
+                    const tilt = this.isJumping ? (this.dy < 0 ? Math.max(-0.30, this.dy * 0.016) : Math.min(0.16, this.dy * 0.008)) : 0;
+                    ctx.save();
+                    ctx.translate(28, bodyY + 12);
+                    ctx.rotate(tilt);
+                    ctx.translate(-28, -(bodyY + 12));
 
-                    // Tail spines
-                    ctx.fillStyle = colors.dark;
-                    for (let i = 0; i < 3; i++) {
-                        let spAngle = Math.PI * 0.75 + (i * 0.2);
-                        let spX = -w*0.05 + Math.cos(spAngle) * 8;
-                        let spY = h*0.75 + Math.sin(spAngle) * 8;
+                    // --- CAUDA realista: espinha segmentada com onda suave ---
+                    // No pulo a ponta levanta; na descida ela continua pra cima,
+                    // equilibrando o corpo. A onda viaja da base até a ponta.
+                    const jumpLift = this.isJumping
+                        ? (this.dy < 0 ? Math.min(26, -this.dy * 1.5) : 16)
+                        : 0;
+                    const tailPts = [];
+                    const N = 22;
+                    for (let i = 0; i <= N; i++) {
+                        const t = i / N;
+                        const x = 4 - t * 86;
+                        const curveUp = Math.pow(t, 1.7) * (this.isJumping ? 48 : 34);                 // curva pra cima
+                        const wave = Math.sin(frames * 0.14 - t * 5.2) * (1.5 + t * 5.5); // onda suave
+                        const lift = jumpLift * t * t;                          // ponta levanta no pulo
+                        const y = bodyY + 13 - curveUp + wave - lift;
+                        tailPts.push({ x, y, t });
+                    }
+                    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                    for (let i = 0; i < N; i++) {
+                        const a = tailPts[i], b = tailPts[i + 1];
+                        ctx.strokeStyle = i % 2 ? dark : main;
+                        ctx.lineWidth = Math.max(1.4, 16 * (1 - a.t) + 1.4);
+                        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                    }
+                    // Espinhos acompanhando a cauda
+                    ctx.fillStyle = dark;
+                    for (let i = 2; i < N; i += 2) {
+                        const p = tailPts[i], sz = 6 * (1 - p.t) + 1.5;
                         ctx.beginPath();
-                        ctx.arc(spX, spY, 1.5, 0, Math.PI*2);
-                        ctx.fill();
+                        ctx.moveTo(p.x - 2.5, p.y - 3); ctx.lineTo(p.x, p.y - 3 - sz); ctx.lineTo(p.x + 2.5, p.y - 3);
+                        ctx.closePath(); ctx.fill();
                     }
 
-                    // Legs
-                    ctx.strokeStyle = colors.dark; ctx.lineWidth = 4;
-                    ctx.beginPath(); ctx.moveTo(w*0.3, h*0.8); ctx.lineTo(w*0.15, h); ctx.stroke();
-                    ctx.beginPath(); ctx.moveTo(w*0.7, h*0.8); ctx.lineTo(w*0.6, h); ctx.stroke();
+                    // --- PATAS com articulação (movimento de salto/corrida) ---
+                    function leg(hipX, phase, front) {
+                        const hipY = bodyY + 18 * squash;
+                        let kneeX, kneeY, footX, footY;
+                        if (this.isJumping && this.dy < -5) {
+                            // Impulso: traseiras esticadas pra trás empurrando com força,
+                            // dianteiras recolhidas e frente do corpo levantada
+                            kneeX = hipX + (front ? 6 : -11); kneeY = hipY + (front ? 8 : 10);
+                            footX = hipX + (front ? 10 : -20); footY = hipY + (front ? 13 : 17);
+                        } else if (this.isJumping) {
+                            // Descida: patas recolhidas, frente esticada pra pouso
+                            kneeX = hipX + (front ? 8 : -8); kneeY = hipY + 9;
+                            footX = hipX + (front ? 13 : -13); footY = hipY + 15;
+                        } else if (this.isDucking) {
+                            kneeX = hipX + 7; kneeY = hipY + 6; footX = hipX + 12; footY = baseY;
+                        } else {
+                            const swing = Math.sin(runPhase + phase) * 9;
+                            const liftFoot = Math.max(0, Math.cos(runPhase + phase)) * 6;
+                            kneeX = hipX + swing * 0.5 + 3; kneeY = hipY + 9 - liftFoot * 0.4;
+                            footX = hipX + swing; footY = baseY - liftFoot;
+                        }
+                        ctx.strokeStyle = dark; ctx.lineWidth = 6;
+                        ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(kneeX, kneeY); ctx.lineTo(footX, footY); ctx.stroke();
+                        ctx.strokeStyle = main; ctx.lineWidth = 4;
+                        ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(kneeX, kneeY); ctx.lineTo(footX, footY); ctx.stroke();
+                        // Dedinhos
+                        ctx.strokeStyle = dark; ctx.lineWidth = 2;
+                        for (let d = -1; d <= 1; d++) {
+                            ctx.beginPath(); ctx.moveTo(footX, footY); ctx.lineTo(footX + 5, footY + d * 2.4); ctx.stroke();
+                        }
+                    }
+                    leg.call(this, 10, Math.PI, false);
+                    leg.call(this, 38, 0, true);
 
-                    // Body Gradient
-                    let bodyGrad = ctx.createLinearGradient(w*0.05, h*0.45, w*0.95, h*0.95);
-                    bodyGrad.addColorStop(0, colors.main);
-                    bodyGrad.addColorStop(1, colors.dark);
+                    // --- CORPO comprido e baixo, igual à imagem ---
+                    const bodyGrad = ctx.createLinearGradient(0, bodyY - 8, 0, bodyY + 24);
+                    bodyGrad.addColorStop(0, main); bodyGrad.addColorStop(0.65, main); bodyGrad.addColorStop(1, dark);
                     ctx.fillStyle = bodyGrad;
-
-                    // Incline body
-                    ctx.beginPath(); ctx.ellipse(w*0.5, h*0.7, w*0.45, h*0.25, Math.PI/12, 0, Math.PI*2); ctx.fill();
-
-                    // Back spines for ducking
-                    ctx.fillStyle = colors.dark;
-                    for (let i = 0; i < 4; i++) {
-                        let sx = w * (0.2 + i * 0.12);
-                        let sy = h * 0.55 - Math.sin(i * Math.PI / 3) * 3;
-                        ctx.beginPath();
-                        ctx.moveTo(sx, sy);
-                        ctx.lineTo(sx - 3, sy - 6);
-                        ctx.lineTo(sx + 3, sy - 6);
-                        ctx.closePath();
-                        ctx.fill();
-                    }
-
-                    // Head Gradient
-                    let headGrad = ctx.createLinearGradient(w*0.77, h*0.5, w*1.13, h*0.74);
-                    headGrad.addColorStop(0, colors.main);
-                    headGrad.addColorStop(1, colors.dark);
-                    ctx.fillStyle = headGrad;
-
-                    // Head (Slide)
-                    ctx.beginPath(); ctx.ellipse(w*0.95, h*0.62, w*0.18, h*0.12, Math.PI/10, 0, Math.PI*2); ctx.fill();
-
-                    // Eye (Slide)
-                    ctx.fillStyle = '#f59e0b'; // Amber iris
-                    ctx.beginPath(); ctx.arc(w*0.98, h*0.58, 2.5, 0, Math.PI*2); ctx.fill();
-                    ctx.fillStyle = '#000'; // Pupil
-                    ctx.beginPath(); ctx.ellipse(w*0.98, h*0.58, 0.8, 1.8, 0, 0, Math.PI*2); ctx.fill();
-                    ctx.fillStyle = '#fff'; // Shine
-                    ctx.beginPath(); ctx.arc(w*0.97, h*0.56, 0.6, 0, Math.PI*2); ctx.fill();
-                } else {
-                    // Tail drawing with gradient
-                    let tailGrad = ctx.createLinearGradient(-w*0.2, h*0.8, w*0.3, h*0.6);
-                    tailGrad.addColorStop(0, colors.dark);
-                    tailGrad.addColorStop(1, colors.main);
-                    ctx.strokeStyle = tailGrad;
-                    ctx.lineWidth = 8;
-                    ctx.beginPath(); ctx.moveTo(w*0.3, h*0.6); ctx.quadraticCurveTo(-w*0.2, h*0.8, 0, h*0.3);
-                    ctx.stroke();
-
-                    // Tail spines
-                    ctx.fillStyle = colors.dark;
-                    for (let i = 0; i < 4; i++) {
-                        let spAngle = Math.PI * 0.8 + (i * 0.15);
-                        let spX = -w*0.05 + Math.cos(spAngle) * 10;
-                        let spY = h*0.65 + Math.sin(spAngle) * 10;
-                        ctx.beginPath();
-                        ctx.arc(spX, spY, 2, 0, Math.PI*2);
-                        ctx.fill();
-                    }
-
-                    // Rear Legs
-                    ctx.strokeStyle = colors.dark; ctx.lineWidth = 5;
-                    ctx.beginPath(); ctx.moveTo(w*0.35, h*0.6); 
-                    if(runState===0||this.isJumping){ ctx.lineTo(w*0.25, h*0.8); ctx.lineTo(w*0.15, h*0.95); } else { ctx.lineTo(w*0.45, h*0.8); ctx.lineTo(w*0.5, h*0.95); } ctx.stroke();
-                    ctx.beginPath(); ctx.moveTo(w*0.65, h*0.6); 
-                    if(runState===0||this.isJumping){ ctx.lineTo(w*0.75, h*0.8); ctx.lineTo(w*0.85, h*0.95); } else { ctx.lineTo(w*0.55, h*0.8); ctx.lineTo(w*0.5, h*0.95); } ctx.stroke();
-
-                    // Body Gradient
-                    let bodyGrad = ctx.createLinearGradient(w*0.1, h*0.3, w*0.9, h*0.7);
-                    bodyGrad.addColorStop(0, colors.main);
-                    bodyGrad.addColorStop(1, colors.dark);
-                    ctx.fillStyle = bodyGrad;
-
-                    // Body ellipse
-                    ctx.beginPath(); ctx.ellipse(w*0.5, h*0.5, w*0.4, h*0.2, 0, 0, Math.PI*2); ctx.fill();
-
-                    // Back Spines
-                    ctx.fillStyle = colors.dark;
-                    for (let i = 0; i < 5; i++) {
-                        let sx = w * (0.22 + i * 0.1);
-                        let sy = h * 0.38 - Math.sin(i * Math.PI / 4) * 4;
-                        ctx.beginPath();
-                        ctx.moveTo(sx, sy);
-                        ctx.lineTo(sx - 4, sy - 8);
-                        ctx.lineTo(sx + 4, sy - 8);
-                        ctx.closePath();
-                        ctx.fill();
-                    }
-
-                    // Body scales texture
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-                    ctx.lineWidth = 1.2;
-                    for(let i=0; i<3; i++) {
-                        ctx.beginPath();
-                        ctx.arc(w*0.42 + i*8, h*0.48, 3.5, 0, Math.PI);
-                        ctx.stroke();
-                        ctx.beginPath();
-                        ctx.arc(w*0.46 + i*8, h*0.52, 3.5, 0, Math.PI);
-                        ctx.stroke();
-                    }
-
-                    // Head Gradient
-                    let headGrad = ctx.createLinearGradient(w*0.63, h*0.1, w*1.07, h*0.4);
-                    headGrad.addColorStop(0, colors.main);
-                    headGrad.addColorStop(1, colors.dark);
-                    ctx.fillStyle = headGrad;
-
-                    // Head (Reptile)
                     ctx.beginPath();
-                    ctx.ellipse(w*0.85, h*0.25, w*0.22, h*0.15, Math.PI/12, 0, Math.PI*2);
+                    ctx.moveTo(0, bodyY + 14);
+                    ctx.quadraticCurveTo(2, bodyY - 2 * squash, 14, bodyY - 10 * squash);
+                    ctx.quadraticCurveTo(30, bodyY - 13 * squash, 44, bodyY - 6 * squash);
+                    ctx.quadraticCurveTo(54, bodyY - 1, 54, bodyY + 8);
+                    ctx.quadraticCurveTo(52, bodyY + 18, 40, bodyY + 22 * squash);
+                    ctx.quadraticCurveTo(18, bodyY + 26 * squash, 6, bodyY + 21 * squash);
+                    ctx.quadraticCurveTo(-2, bodyY + 18, 0, bodyY + 14);
                     ctx.fill();
-                    
-                    // Head highlight
-                    ctx.fillStyle = 'rgba(255,255,255,0.25)';
-                    ctx.beginPath(); ctx.ellipse(w*0.88, h*0.2, w*0.1, h*0.05, Math.PI/12, 0, Math.PI*2); ctx.fill();
-                    
-                    // Eye (Amber Iris + Vertical Pupil + Specular Highlight)
-                    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(w*0.9, h*0.22, 3.5, 0, Math.PI*2); ctx.fill();
-                    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(w*0.9, h*0.22, 1, 2.5, 0, 0, Math.PI*2); ctx.fill();
-                    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(w*0.89, h*0.20, 0.8, 0, Math.PI*2); ctx.fill();
+                    // Barriga branca
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.beginPath();
+                    ctx.ellipse(27, bodyY + 20 * squash, 19, 5.5 * squash, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Brilho e escamas
+                    ctx.fillStyle = 'rgba(255,255,255,0.30)';
+                    ctx.beginPath(); ctx.ellipse(26, bodyY - 6 * squash, 17, 4, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1.4;
+                    for (let i = 0; i < 6; i++) {
+                        ctx.beginPath(); ctx.arc(10 + i * 6.2, bodyY + 7 * squash, 3.4, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+                    }
+                    // Espinhos das costas
+                    ctx.fillStyle = dark;
+                    for (let i = 0; i < 9; i++) {
+                        const sx = 4 + i * 5.4, sy = bodyY - 10 * squash + Math.abs(i - 4) * 1.1;
+                        ctx.beginPath(); ctx.moveTo(sx - 3, sy); ctx.lineTo(sx, sy - 7.5); ctx.lineTo(sx + 3, sy); ctx.closePath(); ctx.fill();
+                    }
 
-                    // Front Legs
-                    ctx.strokeStyle = colors.dark; ctx.lineWidth = 5;
-                    ctx.beginPath(); ctx.moveTo(w*0.4, h*0.65); 
-                    if(runState===1||this.isJumping){ ctx.lineTo(w*0.3, h*0.85); ctx.lineTo(w*0.2, h); } else { ctx.lineTo(w*0.5, h*0.85); ctx.lineTo(w*0.6, h); } ctx.stroke();
-                    ctx.beginPath(); ctx.moveTo(w*0.7, h*0.65); 
-                    if(runState===1||this.isJumping){ ctx.lineTo(w*0.8, h*0.85); ctx.lineTo(w*0.9, h); } else { ctx.lineTo(w*0.6, h*0.85); ctx.lineTo(w*0.5, h); } ctx.stroke();
+                    // --- CABEÇA na mesma altura do corpo, focinho comprido ---
+                    const headY = bodyY - 7 * squash;
+                    const headGrad = ctx.createLinearGradient(54, headY, 86, headY + 18);
+                    headGrad.addColorStop(0, main); headGrad.addColorStop(1, dark);
+                    ctx.fillStyle = headGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(44, headY + 2);
+                    ctx.quadraticCurveTo(54, headY - 6 * squash, 64, headY + 0);
+                    ctx.quadraticCurveTo(75, headY + 4, 77, headY + 10 * squash);   // ponta do focinho
+                    ctx.quadraticCurveTo(73, headY + 16 * squash, 62, headY + 17 * squash);
+                    ctx.quadraticCurveTo(48, headY + 18 * squash, 44, headY + 12);
+                    ctx.closePath(); ctx.fill();
+                    // Queixo branco e boca (a língua sai daqui: x=86, y=headY+11)
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.beginPath(); ctx.ellipse(65, headY + 15.5 * squash, 10, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.moveTo(60, headY + 12.5 * squash); ctx.quadraticCurveTo(69, headY + 13.5 * squash, 76, headY + 10.5 * squash); ctx.stroke();
+                    // Espinhos da cabeça
+                    ctx.fillStyle = dark;
+                    for (let i = 0; i < 3; i++) {
+                        const sx = 48 + i * 6;
+                        ctx.beginPath(); ctx.moveTo(sx - 2.5, headY - 2); ctx.lineTo(sx, headY - 8); ctx.lineTo(sx + 2.5, headY - 2); ctx.closePath(); ctx.fill();
+                    }
+                    // Olho amarelo
+                    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(60, headY + 5 * squash, 3.6, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(60.5, headY + 5 * squash, 1.1, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(59.2, headY + 3.6 * squash, 0.9, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(73, headY + 8 * squash, 1.4, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
                 }
 
                 // Chapéus
@@ -3013,8 +3119,8 @@
 
                 if (isHookActive) {
                     ctx.save();
-                    let startX = this.isDucking ? w * 0.95 : w * 0.9;
-                    let startY = this.isDucking ? h * 0.65 : h * 0.25;
+                    let startX = 76;
+                    let startY = this.isDucking ? h - 27 : h - 34;
                     
                     let reach = 0;
                     let maxReach = 350;
@@ -3616,7 +3722,7 @@
         // ==========================================
         const I18N = {
             en: {
-                play: "START ADVENTURE",
+                play: "INICIAR AVENTURA",
                 shop: "COLLECTION",
                 stats: "STATS",
                 expert: "EXPERT",
@@ -3663,8 +3769,7 @@
                 expert_btn: "EXPERT",
                 items: "ITEMS",
                 shop_btn: "SHOP",
-                fullscreen_btn: "FULLSCREEN",
-                download_apk: "DOWNLOAD ANDROID (APK)",
+                fullscreen_btn: "TELA CHEIA",
                 // Items
                 skin_verde: "Moss Lizard", skin_cinza: "Stone Lizard", skin_rosa: "Agreste Calango",
                 skin_azul: "River Lizard", skin_albino: "Albino Lizard", skin_noturna: "Caatinga Calango",
@@ -3723,7 +3828,6 @@
                 items: "ITENS",
                 shop_btn: "LOJA",
                 fullscreen_btn: "TELA CHEIA",
-                download_apk: "BAIXAR ANDROID (APK)",
                 // Items
                 skin_verde: "Lagarto Musgo", skin_cinza: "Lagarto de Pedra", skin_rosa: "Calango do Agreste",
                 skin_azul: "Lagarto do Rio", skin_albino: "Lagarto Albino", skin_noturna: "Calango da Caatinga",
@@ -3735,16 +3839,12 @@
             }
         };
 
-        let lang = 'en'; // Default to English as per CrazyGames priority
+        let lang = 'pt'; // Idioma único: português
         function t(key) { return I18N[lang][key] || key; }
 
-        function toggleLanguage() {
-            lang = lang === 'en' ? 'pt' : 'en';
-            updateUILanguage();
-            saveData();
-        }
+        function toggleLanguage() { lang = 'pt'; updateUILanguage(); }
 
-        function updateUILanguage() {
+        function updateUILanguage() { lang = 'pt';
             // Sincroniza o texto de ajuda (Defensivo)
             const hudStatus = document.getElementById('hudStatus');
             if (hudStatus) hudStatus.innerText = t('controls');
@@ -3758,7 +3858,7 @@
             if(!document.getElementById('shopScreen').classList.contains('hidden')) renderShop();
             
             // Botão de Idioma
-            document.getElementById('btnLang').innerText = lang === 'en' ? '🇺🇸 EN' : '🇧🇷 PT';
+            const _bl = document.getElementById('btnLang'); if (_bl) _bl.remove();
             
             updateMissionText();
         }
@@ -3776,6 +3876,8 @@
             document.getElementById('hudHUD').classList.remove('hidden'); 
             document.getElementById('btnPause').classList.remove('hidden');
             document.getElementById('mobileControls').classList.remove('hidden');
+            document.getElementById('mobileControls').style.display = 'block';
+            document.body.classList.add('touch-device');
             
             // Inicia na fase escolhida (Checkpoint)
             currentStage = selectedStage;
@@ -3819,6 +3921,7 @@
             document.getElementById('hudHUD').classList.add('hidden'); 
             document.getElementById('btnPause').classList.add('hidden'); 
             document.getElementById('mobileControls').classList.add('hidden');
+            document.getElementById('mobileControls').style.display = 'none';
             document.getElementById('startScreen').classList.remove('hidden');
             
             // SDK Hook: Gameplay Stop
@@ -3939,11 +4042,11 @@
                 if(focusMeter > 30) {
                     timeScale = 0.4;
                     AudioEngine.playSFXJump(); 
-                    floatingTexts.push(new FloatingText(dino.x, dino.y - 60, "INSTINTO ON", "#d97706"));
+                    floatingTexts.push(new FloatingText(dino.x, dino.y - 60, "INSTINTO ATIVADO", "#d97706"));
                 }
             } else {
                 timeScale = 1.0;
-                floatingTexts.push(new FloatingText(dino.x, dino.y - 60, "INSTINTO OFF", "#16a34a"));
+                floatingTexts.push(new FloatingText(dino.x, dino.y - 60, "INSTINTO DESATIVADO", "#16a34a"));
             }
         }
 
@@ -3953,8 +4056,8 @@
 
             // Colisão da Língua Chicote com Obstáculos, Moedas e Itens
             if (isHookActive) {
-                let bocaX = dino.x + (dino.isDucking ? dino.width * 0.95 : dino.width * 0.9);
-                let bocaY = dino.y + (dino.isDucking ? dino.height * 0.65 : dino.height * 0.25);
+                let bocaX = dino.x + 76;
+                let bocaY = dino.y + (dino.isDucking ? dino.height - 27 : dino.height - 34);
                 
                 let reach = 0;
                 let maxReach = 350;
@@ -4130,7 +4233,8 @@
             // 1. Skybox background (Vibrant 3-stop linear gradient)
             let skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
             skyGrad.addColorStop(0, `rgb(${Math.floor(currentSkyTop.r)}, ${Math.floor(currentSkyTop.g)}, ${Math.floor(currentSkyTop.b)})`);
-            skyGrad.addColorStop(0.5, `rgb(${Math.floor(currentSkyMid.r)}, ${Math.floor(currentSkyMid.g)}, ${Math.floor(currentSkyMid.b)})`);
+            skyGrad.addColorStop(0.38, `rgb(${Math.floor(currentSkyMid.r)}, ${Math.floor(currentSkyMid.g)}, ${Math.floor(currentSkyMid.b)})`);
+            skyGrad.addColorStop(0.72, `rgb(${Math.floor((currentSkyMid.r + currentSkyBottom.r) / 2)}, ${Math.floor((currentSkyMid.g + currentSkyBottom.g) / 2)}, ${Math.floor((currentSkyMid.b + currentSkyBottom.b) / 2)})`);
             skyGrad.addColorStop(1, `rgb(${Math.floor(currentSkyBottom.r)}, ${Math.floor(currentSkyBottom.g)}, ${Math.floor(currentSkyBottom.b)})`);
             ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -4161,6 +4265,16 @@
 
                 ctx.fillStyle = '#ffffff';
                 ctx.beginPath(); ctx.arc(celestialX, celestialY, sunR, 0, Math.PI * 2); ctx.fill();
+                // Raios de sol girando devagar
+                ctx.strokeStyle = 'rgba(254,240,138,0.35)';
+                ctx.lineWidth = 3; ctx.lineCap = 'round';
+                for (let r = 0; r < 8; r++) {
+                    const a = (frames * 0.002) + r * Math.PI / 4;
+                    ctx.beginPath();
+                    ctx.moveTo(celestialX + Math.cos(a) * (sunR + 8), celestialY + Math.sin(a) * (sunR + 8));
+                    ctx.lineTo(celestialX + Math.cos(a) * (sunR + 22), celestialY + Math.sin(a) * (sunR + 22));
+                    ctx.stroke();
+                }
                 ctx.restore();
             } else {
                 // Moon (Cool cyan-silver crescent glow)
@@ -4366,6 +4480,13 @@
             ctx.stroke();
             ctx.restore();
 
+            // Poeira dourada flutuando (clima da caatinga)
+            for (let i = 0; i < 26; i++) {
+                const dx2 = ((i * 173 + frames * (1.1 + (i % 4) * 0.35)) % (canvas.width + 40)) - 20;
+                const dy2 = GROUND_Y - 14 - ((i * 47) % Math.max(60, GROUND_Y * 0.55)) + Math.sin(frames * 0.03 + i) * 5;
+                ctx.fillStyle = isDay ? 'rgba(253,224,71,0.35)' : 'rgba(186,230,253,0.25)';
+                ctx.beginPath(); ctx.arc(canvas.width - dx2, dy2, 1.4 + (i % 3) * 0.7, 0, Math.PI * 2); ctx.fill();
+            }
             // Floating Sand Pebbles / Soil textures (light-catching)
             for(let i=0; i<30; i++) {
                 let sx = ( (frames + i*100) % canvas.width );
@@ -4411,7 +4532,7 @@
                 gameData.xp -= xpToNext;
                 gameData.level++;
                 AudioEngine.playSFXBossDefeat(); // Level up sound
-                floatingTexts.push(new FloatingText(canvas.width/2 - 100, canvas.height/2, "LEVEL UP!", "#fbbf24"));
+                floatingTexts.push(new FloatingText(canvas.width/2 - 100, canvas.height/2, "SUBIU DE NÍVEL!", "#fbbf24"));
             }
         }
 
@@ -4495,7 +4616,7 @@
                     document.getElementById('btnPause').classList.remove('hidden'); 
                     
                     // Contagem regressiva suave
-                    floatingTexts.push(new FloatingText(canvas.width/2, canvas.height/2, "GO!", "#a3e635"));
+                    floatingTexts.push(new FloatingText(canvas.width/2, canvas.height/2, "VAI!", "#a3e635"));
                     gameActive = true;
                     animate();
                 }
@@ -4552,7 +4673,7 @@
                 focusMeter -= 0.2;
                 if(focusMeter <= 0) {
                     timeScale = 1.0;
-                    floatingTexts.push(new FloatingText(dino.x, dino.y - 60, "INSTINTO OFF", "#16a34a"));
+                    floatingTexts.push(new FloatingText(dino.x, dino.y - 60, "INSTINTO DESATIVADO", "#16a34a"));
                 }
             }
 
@@ -4710,6 +4831,7 @@
                 GameBridge.loadingStop();
             }, 500);
         });
+        try { updateUILanguage(); } catch (e) {}
     </script>
 </body>
 </html>
