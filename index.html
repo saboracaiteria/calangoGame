@@ -1941,7 +1941,7 @@
             if (ctx) ctx.setTransform(1, 0, 0, 1, 0, 0); 
             
             let oldGround = GROUND_Y;
-            GROUND_Y = canvas.height - Math.min(120, canvas.height * 0.15); 
+            GROUND_Y = canvas.height - Math.min(180, canvas.height * 0.28); 
             if (oldGround !== 0) {
                 let diff = GROUND_Y - oldGround;
                 dino.y += diff; obstacles.forEach(obs => obs.y += diff); items.forEach(i => i.y += diff);
