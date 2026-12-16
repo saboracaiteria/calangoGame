@@ -318,10 +318,10 @@
         #gameOverScreen.hidden, #reviveScreen.hidden { display: none !important; }
 
         #tagIde {
-            position: fixed; left: auto; right: 180px; top: max(12px, env(safe-area-inset-top)); transform: none;
-            z-index: 120; max-width: 150px; text-align: center; line-height: 1.25;
-            background: rgba(2,32,71,.82); color: #7dd3fc; border: 1px solid rgba(125,211,252,.6);
-            border-radius: 10px; padding: 4px 8px; font-size: 9px; font-weight: 700;
+            position: fixed; left: 50%; transform: translateX(-50%); top: max(6px, env(safe-area-inset-top)); right: auto;
+            z-index: 120; max-width: 140px; text-align: center; line-height: 1.2;
+            background: rgba(2,32,71,.88); color: #7dd3fc; border: 1px solid rgba(125,211,252,.6);
+            border-radius: 8px; padding: 2px 6px; font-size: 8px; font-weight: 700;
             text-decoration: none; opacity: .9; backdrop-filter: blur(4px);
             box-shadow: 0 4px 12px rgba(0,0,0,.45);
         }
@@ -330,7 +330,7 @@
 </head>
 <body class="w-full flex flex-col items-center justify-center relative bg-black">
     <div class="vignette"></div>
-    <a id="tagIde" class="mobile-draggable" data-draggable-id="tagIde" href="https://saboracaiteria.github.io/AI-Coding-IDE/" target="_blank" rel="noopener">✨ Gostou? Crie seu mundo no AI Coding IDE →</a>
+    <a id="tagIde" class="mobile-draggable" data-draggable-id="tagIde" href="https://saboracaiteria.github.io/AI-Coding-IDE/" target="_blank" rel="noopener">✨ Crie seu mundo →</a>
     
 
     <!-- Portrait Warning Overlay -->
