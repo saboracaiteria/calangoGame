@@ -2223,7 +2223,13 @@
             { id: 'grass', items: [], speed: 1.2, color: 'rgba(21, 128, 61, 0.5)' }
         ];
 
-        let obstacles = [], coins = [], items = [], particles = [], foregrounds = [], weatherParticles = [], splashRipples = [];
+        // Intercepta e reduz partículas no modo gráfico baixo (gráfico fraco) para garantir alta performance
+        function pushParticle(p) {
+            if (gameData && gameData.graphics === 'low') {
+                if (Math.random() > 0.4) return; // descarta 60% das partículas no gráfico baixo
+            }
+            particles.push(p);
+        }
         let meteors = [], balloons = [], floatingTexts = [];
         
         let currentSky = {r: 56, g: 189, b: 248};
