@@ -441,11 +441,12 @@
                 </div>
 
                 <!-- PLACAR MINI DISCRETO -->
-                <div id="miniRankingWidget" onclick="openRankingModal()" class="premium-card px-2.5 py-1.5 flex flex-col items-center justify-center min-w-[85px] bg-black/70 border-yellow-500/20 cursor-pointer hover:border-yellow-500/50 transition-all active:scale-95" title="Clique para ver o Ranking Global">
-                    <span class="text-[5px] text-yellow-400/80 font-black tracking-widest uppercase flex items-center gap-0.5">🏆 TOP PLACAR</span>
-                    <div id="miniRankingList" class="flex flex-col items-center w-full text-[6px] text-white/80 font-mono mt-0.5 max-h-[36px] overflow-hidden">
-                        <span class="opacity-50">Carregando...</span>
+                <div id="miniRankingWidget" onclick="openRankingModal()" class="premium-card px-2.5 py-2 flex flex-col items-stretch justify-start w-[152px] min-w-[152px] bg-black/85 border-2 border-yellow-500/40 cursor-pointer hover:border-yellow-500/80 transition-all active:scale-95 shadow-[0_0_18px_rgba(234,179,8,0.18)]" title="Clique para ver o Ranking Global">
+                    <span class="text-[8px] text-yellow-400 font-black tracking-widest uppercase flex items-center justify-center gap-1 border-b border-yellow-500/25 pb-1 mb-1.5">🏆 TOP 5 PLACAR</span>
+                    <div id="miniRankingList" class="flex flex-col items-stretch w-full gap-1 text-[9px] text-white/85 font-mono">
+                        <span class="opacity-50 text-center">Carregando...</span>
                     </div>
+                    <span class="text-[6px] text-white/30 uppercase tracking-widest text-center mt-1.5">toque p/ ranking completo</span>
                 </div>
 
                 <div class="flex items-center justify-between w-24 bg-white/5 rounded-lg p-1 border border-white/5">
@@ -462,6 +463,18 @@
                 <button id="btnLogin" onclick="CrazyGamesEngine.showAuth()" class="w-full py-2 bg-blue-600/30 hover:bg-blue-600 text-blue-100 font-bold rounded-lg border border-blue-500/30 transition-all active:scale-95 active:translate-y-[1px] text-[8px] uppercase tracking-widest mb-2 flex items-center justify-center gap-2">
                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"/></svg>
                     ENTRAR / PERFIL
+                </button>
+
+                <!-- DESTAQUE DO APELIDO DO JOGADOR -->
+                <button id="nickBanner" onclick="changePlayerNickname()" class="w-full py-2 px-3 bg-gradient-to-r from-green-500/25 via-emerald-500/15 to-green-500/25 hover:from-green-500/40 hover:to-emerald-500/40 border-2 border-green-400/60 rounded-xl flex items-center justify-between gap-2 transition-all active:scale-[0.98] shadow-[0_0_16px_rgba(34,197,94,0.25)]">
+                    <span class="flex items-center gap-2 min-w-0">
+                        <span class="text-base">🦎</span>
+                        <span class="flex flex-col items-start min-w-0">
+                            <span class="text-[6px] text-green-300/70 font-black uppercase tracking-widest">Seu apelido no ranking</span>
+                            <span id="nickBannerName" class="text-yellow-300 font-black text-sm tracking-wide truncate max-w-[150px]">---</span>
+                        </span>
+                    </span>
+                    <span class="text-[7px] text-green-300 font-black uppercase tracking-widest bg-green-500/20 border border-green-400/40 rounded-lg px-2 py-1 shrink-0">✏️ TROCAR</span>
                 </button>
 
                 <button onclick="startGame('normal')" class="w-full py-3 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white font-black rounded-xl shadow-lg border-b-4 border-emerald-800 active:border-b-0 active:translate-y-[4px] active:scale-[0.98] transition-all duration-75 uppercase tracking-tighter text-sm animate-[pulse_2s_infinite]" t="play">
@@ -558,6 +571,22 @@
             <button onclick="closeShop()" class="fixed bottom-10 left-1/2 -translate-x-1/2 px-12 py-5 btn-desert font-black rounded-2xl shadow-[0_20px_40px_rgba(0,0,0,0.5)] transition-all active:scale-95 uppercase text-xs tracking-[0.2em] z-[60]" t="back">BACK TO HUB</button>
         </div>
 
+
+        <!-- MODAL OBRIGATÓRIO DE APELIDO -->
+        <div id="nickModal" class="absolute inset-0 flex flex-col items-center justify-center hidden z-[70] p-6 overflow-y-auto modal-bg">
+            <div class="premium-card p-6 max-w-sm w-full border-2 border-green-500/50 bg-slate-950/95 flex flex-col items-center shadow-2xl">
+                <div class="text-5xl mb-2 drop-shadow-glow">🦎</div>
+                <h2 class="text-2xl font-black text-yellow-400 mb-1 pixel-font text-center leading-tight">QUAL É O SEU NOME?</h2>
+                <p id="nickModalSubtitle" class="text-[9px] text-white/60 uppercase tracking-widest mb-4 text-center">Digite seu apelido para entrar no ranking global</p>
+
+                <input id="nickInput" type="text" maxlength="15" placeholder="Ex: CalangoRei" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmNickname();}"
+                    class="w-full px-4 py-3 rounded-xl bg-black/60 border-2 border-green-500/50 focus:border-green-400 outline-none text-center text-white font-black text-lg tracking-wider placeholder-white/20 mb-1" />
+                <span id="nickError" class="text-[9px] text-red-400 font-bold uppercase tracking-wider h-4 mb-2"></span>
+
+                <button id="btnSaveNick" onclick="confirmNickname()" class="w-full py-4 btn-acid font-black rounded-xl text-sm uppercase tracking-wider active:scale-95 transition-all">SALVAR E JOGAR</button>
+                <span class="text-[8px] text-white/30 uppercase tracking-widest mt-3 text-center">Seu apelido aparece no TOP 5 PLACAR</span>
+            </div>
+        </div>
 
         <div id="rankingModal" class="absolute inset-0 flex flex-col items-center justify-center hidden z-50 p-6 overflow-y-auto modal-bg">
             <div class="premium-card p-6 max-w-md w-full border-yellow-500/30 bg-slate-950/90 flex flex-col items-center shadow-2xl">
@@ -1408,10 +1437,23 @@
                 console.log("[GameBridge] Loaded from LocalStorage");
             }
 
+            // Prioriza o apelido salvo localmente (evita sobrescrita por save antigo da nuvem)
+            try {
+                const nickSalvo = localStorage.getItem('calango_player_name');
+                if (nickSalvo && String(nickSalvo).trim().length >= 2) {
+                    gameData.playerName = String(nickSalvo).trim().substring(0, 15);
+                }
+            } catch (e) {}
+
             selectedStage = gameData.highestStage;
             updateMenuUI();
             updateMiniRankingWidget();
             
+            // Exige o apelido do jogador na primeira visita ao jogo
+            if (!isNicknameConfirmed()) {
+                setTimeout(() => { if (!isNicknameConfirmed()) openNickModal(); }, 500);
+            }
+
             // Inicia o SDK após carregar os dados locais
             await GameBridge.init();
         }
@@ -1434,6 +1476,13 @@
             for (const [id, value] of Object.entries(elements)) {
                 const el = document.getElementById(id);
                 if (el) el.innerText = value;
+            }
+
+            // Atualiza o destaque do apelido do jogador
+            const nickBannerName = document.getElementById('nickBannerName');
+            if (nickBannerName) {
+                const nickAtual = String(gameData.playerName || '').trim();
+                nickBannerName.innerText = nickAtual || 'Definir apelido';
             }
             
             // Atualiza nível no Menu
@@ -4066,6 +4115,11 @@
         // ==========================================
         function startGame(mode) {
             loadData();
+            if (!isNicknameConfirmed()) {
+                pendingStartMode = mode || currentMode || 'normal';
+                openNickModal(pendingStartMode);
+                return;
+            }
             requestFullscreenMobile();
             currentMode = mode || currentMode; 
             document.getElementById('startScreen').classList.add('hidden');
@@ -5038,14 +5092,77 @@
                 GameBridge.loadingStop();
             }, 500);
         });
-        function changePlayerNickname() {
-            let newName = prompt("Digite seu Apelido / Nome de Calango (ex: CalangoRei):", gameData.playerName || "CalangoPlayer");
-            if (newName && newName.trim().length > 0) {
-                gameData.playerName = newName.trim().substring(0, 15);
-                saveData();
-                alert("Apelido atualizado para: " + gameData.playerName + "\nSuas pontuações agora serão enviadas com este nome!");
-                updateMiniRankingWidget();
+        // ==========================================
+        // APELIDO OBRIGATÓRIO (MODAL)
+        // ==========================================
+        let pendingStartMode = null;
+
+        function isNicknameConfirmed() {
+            try {
+                if (localStorage.getItem('calango_nick_ok') === '1') {
+                    const n = String(gameData.playerName || '').trim();
+                    if (n.length >= 2 && !/^calango_\d+$/i.test(n)) return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        function openNickModal(callbackMode) {
+            if (typeof callbackMode === 'string') pendingStartMode = callbackMode;
+            const modal = document.getElementById('nickModal');
+            const input = document.getElementById('nickInput');
+            const err = document.getElementById('nickError');
+            const sub = document.getElementById('nickModalSubtitle');
+            if (!modal) return;
+            if (err) err.textContent = '';
+            if (sub) {
+                sub.textContent = pendingStartMode
+                    ? 'Digite seu apelido para iniciar a partida'
+                    : 'Digite seu apelido para entrar no ranking global';
             }
+            if (input) {
+                const atual = String(gameData.playerName || '').trim();
+                input.value = (/^calango_\d+$/i.test(atual) || !atual) ? '' : atual;
+                setTimeout(() => { try { input.focus(); } catch (e) {} }, 150);
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeNickModal() {
+            const modal = document.getElementById('nickModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function confirmNickname() {
+            const input = document.getElementById('nickInput');
+            const err = document.getElementById('nickError');
+            const raw = input ? String(input.value || '').trim() : '';
+            if (raw.length < 2) {
+                if (err) err.textContent = '⚠️ Digite pelo menos 2 letras';
+                if (input) input.focus();
+                return;
+            }
+            const nick = raw.substring(0, 15);
+            gameData.playerName = nick;
+            try {
+                localStorage.setItem('calango_nick_ok', '1');
+                localStorage.setItem('calango_player_name', nick);
+            } catch (e) {}
+            saveData();
+            if (err) err.textContent = '';
+            closeNickModal();
+            updateMiniRankingWidget();
+            updateMenuUI();
+            if (pendingStartMode) {
+                const mode = pendingStartMode;
+                pendingStartMode = null;
+                startGame(mode);
+            }
+        }
+
+        function changePlayerNickname() {
+            pendingStartMode = null;
+            openNickModal();
         }
 
         function escapeRankingText(str) {
@@ -5056,23 +5173,33 @@
 
         // Mini widget de ranking dinâmico ao iniciar
         async function updateMiniRankingWidget() {
-            const fallback = `<span class="text-yellow-400 truncate">1º ${escapeRankingText(gameData.playerName || 'Você')}: ${Math.floor(gameData.highScore)}</span>`;
+            const container = document.getElementById('miniRankingList');
+            if (!container) return;
+            const fallback = `<div class="flex justify-between items-center w-full px-1.5 py-0.5 rounded bg-yellow-500/10 border border-yellow-500/25"><span class="truncate max-w-[86px] text-yellow-300 font-bold">👑 ${escapeRankingText(gameData.playerName || 'Você')}</span><span class="text-yellow-400 font-black">${Math.floor(gameData.highScore)}</span></div>`;
             try {
                 // GET com anti-cache, normalizado e ordenado por pontuação decrescente
                 const list = await CalangoSheets.buscarRanking();
                 if (Array.isArray(list) && list.length > 0) {
-                    const top2 = list.slice(0, 2);
+                    const top5 = list.slice(0, 5);
+                    const medals = ['👑', '🥈', '🥉', '4º', '5º'];
+                    const meuNick = String(gameData.playerName || '').trim().toLowerCase();
                     let html = '';
-                    top2.forEach((item, index) => {
-                        const medal = index === 0 ? '👑' : '🥈';
-                        html += `<div class="flex justify-between w-full px-1"><span class="truncate max-w-[65px]">${medal} ${escapeRankingText(item.jogador)}</span><span class="text-yellow-400 font-bold">${item.pontuacao}</span></div>`;
+                    top5.forEach((item, index) => {
+                        const isMe = meuNick && String(item.jogador).trim().toLowerCase() === meuNick;
+                        const rowClass = index === 0
+                            ? 'bg-yellow-500/15 border-yellow-500/40 text-yellow-200'
+                            : (isMe ? 'bg-green-500/15 border-green-500/40 text-green-200' : 'bg-white/5 border-white/10 text-white/80');
+                        html += `<div class="flex justify-between items-center w-full px-1.5 py-0.5 rounded border ${rowClass}">
+                            <span class="truncate max-w-[86px] font-bold"><span class="opacity-80 mr-0.5">${medals[index]}</span>${escapeRankingText(item.jogador)}</span>
+                            <span class="font-black ${index === 0 ? 'text-yellow-400' : 'text-yellow-300/90'}">${item.pontuacao}</span>
+                        </div>`;
                     });
-                    document.getElementById('miniRankingList').innerHTML = html;
+                    container.innerHTML = html;
                 } else {
-                    document.getElementById('miniRankingList').innerHTML = fallback;
+                    container.innerHTML = fallback;
                 }
             } catch (e) {
-                document.getElementById('miniRankingList').innerHTML = fallback;
+                container.innerHTML = fallback;
             }
         }
 
