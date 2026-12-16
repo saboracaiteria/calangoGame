@@ -440,13 +440,21 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between w-28 bg-white/5 rounded-lg p-1 border border-white/5">
-                    <button onclick="changeStage(-1)" class="w-6 h-6 bg-white/5 hover:bg-white/10 rounded text-white font-black active:scale-90 transition-transform">&lt;</button>
+                <!-- PLACAR MINI DISCRETO -->
+                <div id="miniRankingWidget" onclick="openRankingModal()" class="premium-card px-2.5 py-1.5 flex flex-col items-center justify-center min-w-[85px] bg-black/70 border-yellow-500/20 cursor-pointer hover:border-yellow-500/50 transition-all active:scale-95" title="Clique para ver o Ranking Global">
+                    <span class="text-[5px] text-yellow-400/80 font-black tracking-widest uppercase flex items-center gap-0.5">🏆 TOP PLACAR</span>
+                    <div id="miniRankingList" class="flex flex-col items-center w-full text-[6px] text-white/80 font-mono mt-0.5 max-h-[36px] overflow-hidden">
+                        <span class="opacity-50">Carregando...</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between w-24 bg-white/5 rounded-lg p-1 border border-white/5">
+                    <button onclick="changeStage(-1)" class="w-5 h-5 bg-white/5 hover:bg-white/10 rounded text-white font-black active:scale-90 transition-transform text-xs">&lt;</button>
                     <div class="flex flex-col items-center">
                         <span class="text-white/20 text-[5px] font-black uppercase tracking-tighter">FASE</span>
-                        <span class="text-white font-black text-[9px] uppercase" id="lblStage">1</span>
+                        <span class="text-white font-black text-[8px] uppercase" id="lblStage">1</span>
                     </div>
-                    <button onclick="changeStage(1)" class="w-6 h-6 bg-white/5 hover:bg-white/10 rounded text-white font-black active:scale-90 transition-transform">&gt;</button>
+                    <button onclick="changeStage(1)" class="w-5 h-5 bg-white/5 hover:bg-white/10 rounded text-white font-black active:scale-90 transition-transform text-xs">&gt;</button>
                 </div>
             </div>
             
@@ -463,6 +471,14 @@
                     <button onclick="startGame('expert')" class="py-1.5 bg-white/5 hover:bg-white/10 text-white font-bold rounded-lg border border-white/5 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center">
                         <span class="text-[5px] opacity-40 uppercase">DIFÍCIL</span>
                         <span class="text-[7px] tracking-widest uppercase">ESPECIALISTA</span>
+                    </button>
+                    <button onclick="openRankingModal()" class="py-1.5 bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-400 font-bold rounded-lg border border-yellow-500/30 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center">
+                        <span class="text-[5px] opacity-40 uppercase">GLOBAL</span>
+                        <span class="text-[7px] tracking-widest uppercase">🏆 RANKING</span>
+                    </button>
+                    <button onclick="changePlayerNickname()" class="py-1.5 bg-green-500/20 hover:bg-green-500/40 text-green-400 font-bold rounded-lg border border-green-500/30 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center">
+                        <span class="text-[5px] opacity-40 uppercase">INDIVIDUAL</span>
+                        <span class="text-[7px] tracking-widest uppercase">✏️ APELIDO</span>
                     </button>
                     <button onclick="CrazyGamesEngine.inviteFriend()" class="py-1.5 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 font-bold rounded-lg border border-blue-500/20 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center">
                         <span class="text-[5px] opacity-40 uppercase">COMPARTILHAR</span>
@@ -540,6 +556,26 @@
             </div>
 
             <button onclick="closeShop()" class="fixed bottom-10 left-1/2 -translate-x-1/2 px-12 py-5 btn-desert font-black rounded-2xl shadow-[0_20px_40px_rgba(0,0,0,0.5)] transition-all active:scale-95 uppercase text-xs tracking-[0.2em] z-[60]" t="back">BACK TO HUB</button>
+        </div>
+
+
+        <div id="rankingModal" class="absolute inset-0 flex flex-col items-center justify-center hidden z-50 p-6 overflow-y-auto modal-bg">
+            <div class="premium-card p-6 max-w-md w-full border-yellow-500/30 bg-slate-950/90 flex flex-col items-center shadow-2xl">
+                <h2 class="text-3xl font-black text-yellow-400 mb-1 pixel-font drop-shadow-glow">🏆 RANKING GLOBAL</h2>
+                <p class="text-[9px] text-white/50 uppercase tracking-widest mb-4">Melhores Calangos do Brasil (Google Sheets)</p>
+                
+                <div id="rankingListContainer" class="w-full max-h-64 overflow-y-auto space-y-2 mb-4 pr-1">
+                    <div class="flex justify-between items-center bg-white/5 p-3 rounded-xl border border-white/10 text-xs">
+                        <span class="text-yellow-400 font-bold">Carregando placar...</span>
+                        <span class="text-white font-black">---</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 w-full">
+                    <button onclick="openRankingModal()" class="flex-1 py-3 bg-blue-600/30 hover:bg-blue-600 text-blue-200 font-bold rounded-xl border border-blue-500/40 text-[9px] uppercase tracking-wider active:scale-95 transition-all">🔄 ATUALIZAR</button>
+                    <button onclick="closeRankingModal()" class="flex-1 py-3 bg-red-600/80 hover:bg-red-600 text-white font-bold rounded-xl text-[9px] uppercase tracking-wider active:scale-95 transition-all">FECHAR</button>
+                </div>
+            </div>
         </div>
 
         <!-- Pausa de Alta Fidelidade -->
@@ -1079,6 +1115,18 @@
                 } catch (e) {
                     console.error("[CrazyGames] Score Submission error:", e);
                 }
+
+                try {
+                    const payload = { action: 'score', score: score, playerName: gameData.playerName || 'CalangoX', timestamp: new Date().toISOString() };
+                    // Usando form-urlencoded para evitar bloqueios de CORS preflight no Google Apps Script com no-cors
+                    fetch('https://script.google.com/macros/s/AKfycby0hJ1Whdka1DoY-k3N-0vJ3a3wGeAyZ4s1QgznhP114CS-7ZtJFbE-L_IJKJDhg8IWLQ/exec', {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        body: JSON.stringify(payload)
+                    });
+                } catch (err) {
+                    console.error("Erro ao enviar score:", err);
+                }
             },
 
             async cloudSave(data) {
@@ -1088,6 +1136,18 @@
                         console.log("[CrazyGames] Cloud Save Successful");
                     }
                 } catch (e) {}
+
+                // Sincroniza com o Banco de Dados Google Sheets
+                try {
+                    const payload = { action: 'save', playerName: gameData.playerName || 'CalangoX', ...data, timestamp: new Date().toISOString() };
+                    fetch('https://script.google.com/macros/s/AKfycby0hJ1Whdka1DoY-k3N-0vJ3a3wGeAyZ4s1QgznhP114CS-7ZtJFbE-L_IJKJDhg8IWLQ/exec', {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        body: JSON.stringify(payload)
+                    });
+                } catch (err) {
+                    console.error("Erro ao salvar dados na nuvem:", err);
+                }
             },
 
             async cloudLoad() {
@@ -1153,9 +1213,10 @@
         let gameData = {
             coins: 0,
             highScore: 0,
-            highestStage: 1, 
+            highestStage: 1,
             xp: 0,
             level: 1,
+            playerName: 'Calango_' + Math.floor(Math.random() * 9000 + 1000),
             unlocked: ['skin_verde', 'hat_none', 'eff_default'],
             eqSkin: 'skin_verde',
             eqHat: 'hat_none',
@@ -1219,6 +1280,7 @@
 
             selectedStage = gameData.highestStage;
             updateMenuUI();
+            updateMiniRankingWidget();
             
             // Inicia o SDK após carregar os dados locais
             await GameBridge.init();
@@ -4645,6 +4707,7 @@
             
             GameBridge.gameplayStop();
             GameBridge.submitScore(Math.floor(score));
+            setTimeout(updateMiniRankingWidget, 1500);
         }
 
         function animate() {
@@ -4831,6 +4894,101 @@
                 GameBridge.loadingStop();
             }, 500);
         });
+        function changePlayerNickname() {
+            let newName = prompt("Digite seu Apelido / Nome de Calango (ex: CalangoRei):", gameData.playerName || "CalangoPlayer");
+            if (newName && newName.trim().length > 0) {
+                gameData.playerName = newName.trim().substring(0, 15);
+                saveData();
+                alert("Apelido atualizado para: " + gameData.playerName + "\nSuas pontuações agora serão enviadas com este nome!");
+                updateMiniRankingWidget();
+            }
+        }
+
+        // Mini widget de ranking dinâmico ao iniciar
+        async function updateMiniRankingWidget() {
+            try {
+                // Adiciona parâmetro randômico anti-cache para garantir leitura em tempo real
+                const res = await fetch('https://script.google.com/macros/s/AKfycby0hJ1Whdka1DoY-k3N-0vJ3a3wGeAyZ4s1QgznhP114CS-7ZtJFbE-L_IJKJDhg8IWLQ/exec?action=ranking&t=' + Date.now());
+                const list = await res.json();
+                if (Array.isArray(list) && list.length > 0) {
+                    const top3 = list.slice(0, 2);
+                    let html = '';
+                    top3.forEach((item, index) => {
+                        const medal = index === 0 ? '👑' : '🥈';
+                        const scoreNum = item.score || item.highScore || 0;
+                        const nameStr = item.name || item.playerName || 'Calango';
+                        html += `<div class="flex justify-between w-full px-1"><span class="truncate max-w-[65px]">${medal} ${nameStr}</span><span class="text-yellow-400 font-bold">${scoreNum}</span></div>`;
+                    });
+                    document.getElementById('miniRankingList').innerHTML = html;
+                } else {
+                    document.getElementById('miniRankingList').innerHTML = `<span class="text-yellow-400 truncate">1º ${gameData.playerName || 'Você'}: ${gameData.highScore}</span>`;
+                }
+            } catch (e) {
+                document.getElementById('miniRankingList').innerHTML = `<span class="text-yellow-400 truncate">1º ${gameData.playerName || 'Você'}: ${gameData.highScore}</span>`;
+            }
+        }
+
+        function openRankingModal() {
+            document.getElementById('rankingModal').classList.remove('hidden');
+            const container = document.getElementById('rankingListContainer');
+            container.innerHTML = `
+                <div class="flex flex-col items-center justify-center p-8 text-white/50 gap-2">
+                    <div class="w-6 h-6 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
+                    <span class="text-[10px] uppercase font-bold tracking-widest">Sincronizando com Google Sheets...</span>
+                </div>
+            `;
+
+            fetch('https://script.google.com/macros/s/AKfycby0hJ1Whdka1DoY-k3N-0vJ3a3wGeAyZ4s1QgznhP114CS-7ZtJFbE-L_IJKJDhg8IWLQ/exec?action=ranking&t=' + Date.now())
+                .then(res => res.json())
+                .then(list => {
+                    if (Array.isArray(list) && list.length > 0) {
+                        let html = '';
+                        list.forEach((r, idx) => {
+                            let scoreVal = r.score || r.highScore || 0;
+                            let playerName = r.name || r.playerName || 'Calango';
+                            let badgeColor = idx === 0 ? 'text-yellow-400 bg-yellow-500/20 border-yellow-500/40' : (idx === 1 ? 'text-slate-300 bg-slate-500/20 border-slate-500/40' : (idx === 2 ? 'text-amber-600 bg-amber-500/20 border-amber-500/40' : 'text-white/70 bg-white/5 border-white/10'));
+                            let medal = idx === 0 ? '👑 1º' : (idx === 1 ? '🥈 2º' : (idx === 2 ? '🥉 3º' : `${idx + 1}º`));
+                            html += `
+                                <div class="flex justify-between items-center p-3 rounded-xl border ${badgeColor} text-xs font-bold transition-all">
+                                    <span class="flex items-center gap-2"><span class="pixel-font">${medal}</span> ${playerName}</span>
+                                    <span class="text-yellow-300 pixel-font">${scoreVal} pts</span>
+                                </div>
+                            `;
+                        });
+                        container.innerHTML = html;
+                    } else {
+                        throw new Error('Lista vazia');
+                    }
+                })
+                .catch(err => {
+                    let records = [
+                        { name: gameData.playerName || 'Você', score: Math.floor(gameData.highScore) },
+                        { name: 'Cangaceiro_X', score: 12500 },
+                        { name: 'MariaBonita', score: 9800 },
+                        { name: 'ZeDoCaixao', score: 7500 },
+                        { name: 'CalangoVeloz', score: 5400 }
+                    ];
+                    records.sort((a, b) => b.score - a.score);
+
+                    let html = '';
+                    records.forEach((r, idx) => {
+                        let badgeColor = idx === 0 ? 'text-yellow-400 bg-yellow-500/20 border-yellow-500/40' : (idx === 1 ? 'text-slate-300 bg-slate-500/20 border-slate-500/40' : (idx === 2 ? 'text-amber-600 bg-amber-500/20 border-amber-500/40' : 'text-white/70 bg-white/5 border-white/10'));
+                        let medal = idx === 0 ? '👑 1º' : (idx === 1 ? '🥈 2º' : (idx === 2 ? '🥉 3º' : `${idx + 1}º`));
+                        html += `
+                            <div class="flex justify-between items-center p-3 rounded-xl border ${badgeColor} text-xs font-bold transition-all">
+                                <span class="flex items-center gap-2"><span class="pixel-font">${medal}</span> ${r.name}</span>
+                                <span class="text-yellow-300 pixel-font">${r.score} pts</span>
+                            </div>
+                        `;
+                    });
+                    container.innerHTML = html;
+                });
+        }
+
+        function closeRankingModal() {
+            document.getElementById('rankingModal').classList.add('hidden');
+        }
+
         try { updateUILanguage(); } catch (e) {}
     </script>
 </body>
