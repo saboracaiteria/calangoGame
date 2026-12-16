@@ -2914,7 +2914,7 @@
                     }
 
                     // --- PATAS com articulação (movimento de salto/corrida) ---
-                    function leg(hipX, phase, front) {
+                    function leg(hipX, phase, front, isBackground) {
                         const hipY = bodyY + 18 * squash;
                         let kneeX, kneeY, footX, footY;
                         if (this.isJumping && this.dy < -5) {
@@ -2944,8 +2944,8 @@
                             ctx.beginPath(); ctx.moveTo(footX, footY); ctx.lineTo(footX + 5, footY + d * 2.4); ctx.stroke();
                         }
                     }
-                    leg.call(this, 10, Math.PI, false);
-                    leg.call(this, 38, 0, true);
+                    leg.call(this, 10, Math.PI, false, true);
+                    leg.call(this, 40, Math.PI, true, true);
 
                     // --- CORPO comprido e baixo, igual à imagem ---
                     const bodyGrad = ctx.createLinearGradient(0, bodyY - 8, 0, bodyY + 24);
@@ -3007,6 +3007,11 @@
                     ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(60.5, headY + 5 * squash, 1.1, 2.4, 0, 0, Math.PI * 2); ctx.fill();
                     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(59.2, headY + 3.6 * squash, 0.9, 0, Math.PI * 2); ctx.fill();
                     ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(73, headY + 8 * squash, 1.4, 0, Math.PI * 2); ctx.fill();
+
+                    // Patas da frente e traseira foreground (desenhadas por cima do corpo)
+                    leg.call(this, 14, 0, false, false);
+                    leg.call(this, 36, 0, true, false);
+
                     ctx.restore();
                 }
 
@@ -3250,9 +3255,10 @@
                 
                 if (this.moveLeft) this.x -= 8 * timeScale;
                 if (this.moveRight) this.x += 8 * timeScale;
-                
+
                 if (this.x < 10) this.x = 10;
-                if (this.x > canvas.width - this.width - 10) this.x = canvas.width - this.width - 10;
+                let maxX = Math.max(10, canvas.width - this.width - 10);
+                if (this.x > maxX) this.x = maxX;
 
                 if (gameSpeed > 9 && frames % 4 === 0 && !this.isJumping) {
                     particles.push(new Particle(this.x, this.y + this.height, '#78350f', 'gravity'));
@@ -3956,6 +3962,7 @@
             activeMission = generateMission();
 
             dino.y = GROUND_Y - dino.originalHeight; dino.dy = 0; dino.isJumping = false; dino.duck(false);
+            dino.moveLeft = false; dino.moveRight = false;
             dino.currentPower = null; dino.powerTimer = 0;
             
             obstacles = []; coins = []; items = []; particles = []; weatherParticles = [];
@@ -4692,7 +4699,8 @@
         }
 
         function proceedGameOver() {
-            gameActive = false; 
+            gameActive = false;
+            dino.moveLeft = false; dino.moveRight = false; 
             if (score > gameData.highScore) {
                 gameData.highScore = score;
                 // Envia para o Leaderboard
@@ -4826,15 +4834,20 @@
 
         btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); if (gameActive) dino.moveLeft = true; });
         btnLeft.addEventListener('touchend', (e) => { e.preventDefault(); if (gameActive) dino.moveLeft = false; });
+        btnLeft.addEventListener('touchcancel', (e) => { e.preventDefault(); if (gameActive) dino.moveLeft = false; });
         btnLeft.addEventListener('mousedown', (e) => { e.preventDefault(); if (gameActive) dino.moveLeft = true; });
         btnLeft.addEventListener('mouseup', (e) => { e.preventDefault(); if (gameActive) dino.moveLeft = false; });
         btnLeft.addEventListener('mouseleave', (e) => { e.preventDefault(); if (gameActive) dino.moveLeft = false; });
 
         btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); if (gameActive) dino.moveRight = true; });
         btnRight.addEventListener('touchend', (e) => { e.preventDefault(); if (gameActive) dino.moveRight = false; });
+        btnRight.addEventListener('touchcancel', (e) => { e.preventDefault(); if (gameActive) dino.moveRight = false; });
         btnRight.addEventListener('mousedown', (e) => { e.preventDefault(); if (gameActive) dino.moveRight = true; });
         btnRight.addEventListener('mouseup', (e) => { e.preventDefault(); if (gameActive) dino.moveRight = false; });
         btnRight.addEventListener('mouseleave', (e) => { e.preventDefault(); if (gameActive) dino.moveRight = false; });
+
+        window.addEventListener('touchend', () => { if (gameActive) { dino.moveLeft = false; dino.moveRight = false; } });
+        window.addEventListener('touchcancel', () => { if (gameActive) { dino.moveLeft = false; dino.moveRight = false; } });
 
         const btnHook = document.getElementById('btnHook'), btnFocus = document.getElementById('btnFocus');
         btnHook.addEventListener('touchstart', (e) => { e.preventDefault(); if (gameActive) activateHook(); });
