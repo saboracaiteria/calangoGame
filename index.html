@@ -617,6 +617,9 @@
                 <h2 class="text-5xl text-yellow-400 text-center font-black pixel-font drop-shadow-glow" t="pause">PAUSE</h2>
                 <div class="flex flex-col gap-4 w-full min-w-[200px]">
                     <button onclick="togglePause()" class="w-full py-5 bg-yellow-400 hover:bg-yellow-300 text-black font-black rounded-2xl shadow-xl transition-all uppercase tracking-widest" t="continue">CONTINUE</button>
+                    <button onclick="toggleGraphics()" class="w-full py-3 bg-black/60 border border-yellow-500/40 text-yellow-400 font-bold rounded-xl text-xs uppercase tracking-wider transition-all hover:bg-yellow-500/20 active:scale-95 flex items-center justify-center gap-2">
+                        <span id="pauseGraphicsText">⚡ GRÁFICO: BAIXO</span>
+                    </button>
                     <button onclick="toggleLayoutCustomMode(true);" class="w-full py-3 bg-blue-600/80 hover:bg-blue-500 text-white font-bold rounded-xl border-b-4 border-blue-900 transition-all active:translate-y-1 active:border-b-0 text-xs uppercase" t="customize_ui">⚙️ PERSONALIZAR BOTÕES</button>
                     <button onclick="CrazyGamesEngine.inviteFriend()" class="w-full py-3 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 font-bold rounded-xl border border-blue-500/20 transition-all text-xs uppercase" t="invite">INVITE FRIENDS</button>
                     <button onclick="goToStartScreen()" class="w-full py-3 bg-white/5 hover:bg-white/10 text-white/60 font-bold rounded-xl transition-colors text-sm uppercase" t="exit">EXIT</button>
@@ -686,8 +689,9 @@
             document.documentElement.style.height = `${height}px`;
         }
         function requestFullscreenMobile() {
-            // Attempt to trigger native fullscreen on mobile browsers or general browsers
-            let docEl = document.documentElement;
+            // Apenas executa fullscreen se for dispositivo móvel ou toque/tamanho reduzido
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 800;
+            if (!isMobile) return;
             try {
                 if (docEl.requestFullscreen) {
                     docEl.requestFullscreen().catch((err) => { console.log("RequestFullscreen failed:", err); });
@@ -4126,7 +4130,11 @@
                 openNickModal(pendingStartMode);
                 return;
             }
-            requestFullscreenMobile();
+            // Fullscreen apenas em mobile ao iniciar
+            const isMobileCheck = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 800;
+            if (isMobileCheck) {
+                requestFullscreenMobile();
+            }
             currentMode = mode || currentMode; 
             document.getElementById('startScreen').classList.add('hidden');
             document.getElementById('gameOverScreen').classList.add('hidden');
@@ -5180,13 +5188,20 @@
         function updateGraphicsUI() {
             const btnText = document.getElementById('graphicsToggleText');
             const btn = document.getElementById('graphicsToggleBtn');
-            if (!btnText || !btn) return;
-            if (gameData.graphics === 'high') {
-                btnText.innerText = '✨ GRÁFICO: ALTO (BONITO)';
-                btn.className = 'py-1.5 bg-purple-500/20 hover:bg-purple-500/40 text-purple-300 font-bold rounded-lg border border-purple-500/30 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center col-span-2';
-            } else {
-                btnText.innerText = '⚡ GRÁFICO: BAIXO (RÁPIDO)';
-                btn.className = 'py-1.5 bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-400 font-bold rounded-lg border border-yellow-500/30 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center col-span-2';
+            const pauseBtnText = document.getElementById('pauseGraphicsText');
+            
+            if (btnText && btn) {
+                if (gameData.graphics === 'high') {
+                    btnText.innerText = '✨ GRÁFICO: ALTO (BONITO)';
+                    btn.className = 'py-1.5 bg-purple-500/20 hover:bg-purple-500/40 text-purple-300 font-bold rounded-lg border border-purple-500/30 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center col-span-2';
+                } else {
+                    btnText.innerText = '⚡ GRÁFICO: BAIXO (RÁPIDO)';
+                    btn.className = 'py-1.5 bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-400 font-bold rounded-lg border border-yellow-500/30 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center col-span-2';
+                }
+            }
+
+            if (pauseBtnText) {
+                pauseBtnText.innerText = gameData.graphics === 'high' ? '✨ GRÁFICO: ALTO' : '⚡ GRÁFICO: BAIXO';
             }
         }
 
