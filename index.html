@@ -597,7 +597,7 @@
                 <h2 class="text-3xl font-black text-yellow-400 mb-1 pixel-font drop-shadow-glow">🏆 RANKING GLOBAL</h2>
                 <p class="text-[9px] text-white/50 uppercase tracking-widest mb-4">Melhores Calangos do Brasil (Google Sheets)</p>
                 
-                <div id="rankingListContainer" class="w-full max-h-64 overflow-y-auto space-y-2 mb-4 pr-1">
+                <div id="rankingListContainer" class="w-full max-h-[72vh] overflow-y-auto space-y-1 mb-4 pr-1">
                     <div class="flex justify-between items-center bg-white/5 p-3 rounded-xl border border-white/10 text-xs">
                         <span class="text-yellow-400 font-bold">Carregando placar...</span>
                         <span class="text-white font-black">---</span>
@@ -2982,11 +2982,7 @@
             for (let i = 0; i < 60; i++) stars.push({ x: Math.random() * 2000, y: Math.random() * 600, size: Math.random() * 1.5 + 0.5, opacity: Math.random() });
             
             // Morros e Cactos (Layer 2 - "mountains" array)
-            let mx = 0;
-            for (let i = 0; i < 15; i++) {
-                mountains.push({ x: mx, w: 150 + Math.random() * 250, h: 60 + Math.random() * 100, color: ['#78350f', '#92400e', '#451a03'][i%3] });
-                mx += 150 + Math.random() * 250; 
-            }
+            mountains = []; // Removido para otimizar performance e leveza do jogo
             
             // Removido 'Arbustos e Vegetação (Layer 3)' para evitar confusão com obstáculos
             parallaxLayers[3].items = []; // Limpa camada 3
@@ -4679,7 +4675,7 @@
             });
 
             // Layer 3: Organic Morros (Enhanced 3D Shading)
-            mountains.forEach(m => {
+            if (false && mountains) {
                 m.x -= gameSpeed * parallaxLayers[2].speed * timeScale; if (m.x + m.w < 0) { m.x = Math.max(...mountains.map(mo => mo.x)) + 60 + Math.random()*100; }
                 
                 let midX = m.x + m.w / 2;
@@ -5272,15 +5268,15 @@
                 .then(list => {
                     if (Array.isArray(list) && list.length > 0) {
                         let html = '';
-                        list.forEach((r, idx) => {
+                        list.slice(0, 20).forEach((r, idx) => {
                             let scoreVal = r.pontuacao;
                             let playerName = escapeRankingText(r.jogador);
                             let badgeColor = idx === 0 ? 'text-yellow-400 bg-yellow-500/20 border-yellow-500/40' : (idx === 1 ? 'text-slate-300 bg-slate-500/20 border-slate-500/40' : (idx === 2 ? 'text-amber-600 bg-amber-500/20 border-amber-500/40' : 'text-white/70 bg-white/5 border-white/10'));
                             let medal = idx === 0 ? '👑 1º' : (idx === 1 ? '🥈 2º' : (idx === 2 ? '🥉 3º' : `${idx + 1}º`));
                             html += `
-                                <div class="flex justify-between items-center p-3 rounded-xl border ${badgeColor} text-xs font-bold transition-all">
-                                    <span class="flex items-center gap-2"><span class="pixel-font">${medal}</span> ${playerName}</span>
-                                    <span class="text-yellow-300 pixel-font">${scoreVal} pts</span>
+                                <div class="flex justify-between items-center py-1 px-2.5 rounded-lg border ${badgeColor} text-xs font-bold transition-all">
+                                    <span class="flex items-center gap-2 truncate max-w-[200px]"><span class="pixel-font">${medal}</span> ${playerName}</span>
+                                    <span class="text-yellow-300 pixel-font whitespace-nowrap">${scoreVal} pts</span>
                                 </div>
                             `;
                         });
@@ -5304,9 +5300,9 @@
                         let badgeColor = idx === 0 ? 'text-yellow-400 bg-yellow-500/20 border-yellow-500/40' : (idx === 1 ? 'text-slate-300 bg-slate-500/20 border-slate-500/40' : (idx === 2 ? 'text-amber-600 bg-amber-500/20 border-amber-500/40' : 'text-white/70 bg-white/5 border-white/10'));
                         let medal = idx === 0 ? '👑 1º' : (idx === 1 ? '🥈 2º' : (idx === 2 ? '🥉 3º' : `${idx + 1}º`));
                         html += `
-                            <div class="flex justify-between items-center p-3 rounded-xl border ${badgeColor} text-xs font-bold transition-all">
-                                <span class="flex items-center gap-2"><span class="pixel-font">${medal}</span> ${r.name}</span>
-                                <span class="text-yellow-300 pixel-font">${r.score} pts</span>
+                            <div class="flex justify-between items-center py-1 px-2.5 rounded-lg border ${badgeColor} text-xs font-bold transition-all">
+                                <span class="flex items-center gap-2 truncate max-w-[200px]"><span class="pixel-font">${medal}</span> ${r.name}</span>
+                                <span class="text-yellow-300 pixel-font whitespace-nowrap">${r.score} pts</span>
                             </div>
                         `;
                     });
