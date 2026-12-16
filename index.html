@@ -262,8 +262,8 @@
             bottom: max(16px, env(safe-area-inset-bottom)); top: auto; left: auto;
         }
         #mobileSpecials {
-            position: fixed !important; left: max(14px, env(safe-area-inset-left));
-            top: 76px; bottom: auto; right: auto;
+            position: fixed !important; right: max(16px, env(safe-area-inset-right));
+            bottom: calc(max(16px, env(safe-area-inset-bottom)) + 95px); top: auto; left: auto; display: flex; gap: 8px; z-index: 120 !important;
         }
         #btnPause { position: fixed !important; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); z-index: 120; }
         #lifeHUD { position: fixed !important; top: max(10px, env(safe-area-inset-top)); left: 58px; }
@@ -319,11 +319,11 @@
 
         #tagIde {
             position: fixed; left: 50%; transform: translateX(-50%); top: max(6px, env(safe-area-inset-top)); right: auto;
-            z-index: 120; max-width: 140px; text-align: center; line-height: 1.2;
-            background: rgba(2,32,71,.88); color: #7dd3fc; border: 1px solid rgba(125,211,252,.6);
-            border-radius: 8px; padding: 2px 6px; font-size: 8px; font-weight: 700;
-            text-decoration: none; opacity: .9; backdrop-filter: blur(4px);
-            box-shadow: 0 4px 12px rgba(0,0,0,.45);
+            z-index: 120; max-width: 220px; text-align: center; line-height: 1.2;
+            background: rgba(2,32,71,.92); color: #7dd3fc; border: 1.5px solid rgba(125,211,252,.75);
+            border-radius: 10px; padding: 4px 10px; font-size: 11px; font-weight: 700;
+            text-decoration: none; opacity: .95; backdrop-filter: blur(4px);
+            box-shadow: 0 4px 14px rgba(0,0,0,.55);
         }
         #tagIde:active { opacity: 1; }
     </style>
@@ -947,12 +947,158 @@
             gameplayStart() { if (this.activeEngine) this.activeEngine.gameplayStart(); },
             gameplayStop() { if (this.activeEngine) this.activeEngine.gameplayStop(); },
             happyTime() { if (this.activeEngine) this.activeEngine.happyTime(); },
-            submitScore(score) { if (this.activeEngine) this.activeEngine.submitScore(score); },
+            submitScore(score, nivel) {
+                if (this.activeEngine) { try { this.activeEngine.submitScore(score); } catch (e) {} }
+                return CalangoSheets.enviarScore(score, nivel);
+            },
             async cloudSave(data) { if (this.activeEngine) return await this.activeEngine.cloudSave(data); },
             async cloudLoad() { if (this.activeEngine) return await this.activeEngine.cloudLoad(); return null; },
             showAuth() { if (this.activeEngine) this.activeEngine.showAuth(); },
             inviteFriend() { if (this.activeEngine) this.activeEngine.inviteFriend(); },
             requestAd(type, callbacks) { if (this.activeEngine) this.activeEngine.requestAd(type, callbacks); }
+        };
+
+        // ==========================================
+        // RANKING GLOBAL — GOOGLE SHEETS (Apps Script /exec)
+        // Aba "Ranking": A=ID_Registro, B=Jogador, C=Pontuacao, D=Nivel_Alcancado, E=Data_Registro
+        // ==========================================
+        const CALANGO_SHEETS_URL = 'https://script.google.com/macros/s/AKfycby0hJ1Whdka1DoY-k3N-0vJ3a3wGeAyZ4s1QgznhP114CS-7ZtJFbE-L_IJKJDhg8IWLQ/exec';
+
+        const CalangoSheets = {
+            enviandoScore: false,
+            scoreEnviadoNestaPartida: false,
+            ultimoErro: null,
+
+            resetPartida() {
+                this.enviandoScore = false;
+                this.scoreEnviadoNestaPartida = false;
+            },
+
+            _pick(obj, keys, def) {
+                for (let i = 0; i < keys.length; i++) {
+                    const v = obj[keys[i]];
+                    if (v !== undefined && v !== null && v !== '') return v;
+                }
+                return def;
+            },
+
+            obterJogador() {
+                let nick = '';
+                try {
+                    if (typeof gameData !== 'undefined' && gameData && gameData.playerName) {
+                        nick = String(gameData.playerName).trim();
+                    }
+                } catch (e) {}
+                if (!nick) {
+                    try {
+                        nick = String(localStorage.getItem('calango_player_name') || localStorage.getItem('playerName') || '').trim();
+                    } catch (e) {}
+                }
+                return nick.substring(0, 20);
+            },
+
+            obterNivel(nivelInformado) {
+                let n = Number(nivelInformado);
+                if (!isFinite(n) || n < 1) {
+                    try { n = Number(currentStage); } catch (e) { n = NaN; }
+                }
+                if (!isFinite(n) || n < 1) {
+                    try { n = Number(gameData.highestStage); } catch (e) { n = 1; }
+                }
+                if (!isFinite(n) || n < 1) n = 1;
+                return Math.floor(n);
+            },
+
+            // POST único por partida, com dados REAIS: { jogador, pontuacao, nivel }
+            enviarScore(pontuacaoFinal, nivelAlcancado) {
+                if (this.enviandoScore || this.scoreEnviadoNestaPartida) {
+                    console.log('[Sheets] Envio ignorado: pontuação desta partida já foi enviada.');
+                    return Promise.resolve(false);
+                }
+
+                const jogador = this.obterJogador();
+                const pontuacao = Math.floor(Number(pontuacaoFinal));
+                const nivel = this.obterNivel(nivelAlcancado);
+
+                if (!jogador || /^jogador$/i.test(jogador)) {
+                    console.warn('[Sheets] Envio abortado: apelido vazio/inválido.');
+                    return Promise.resolve(false);
+                }
+                if (!isFinite(pontuacao) || pontuacao <= 0) {
+                    console.warn('[Sheets] Envio abortado: pontuação inválida (' + pontuacaoFinal + ').');
+                    return Promise.resolve(false);
+                }
+                if (!isFinite(nivel) || nivel < 1) {
+                    console.warn('[Sheets] Envio abortado: nível inválido.');
+                    return Promise.resolve(false);
+                }
+
+                this.enviandoScore = true;
+                this.scoreEnviadoNestaPartida = true;
+
+                const payload = { jogador: jogador, pontuacao: pontuacao, nivel: nivel };
+                console.log('[Sheets] Enviando score:', JSON.stringify(payload));
+
+                return fetch(CALANGO_SHEETS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                })
+                .then(resp => resp.text().then(txt => ({ status: resp.status, ok: resp.ok, txt: txt })))
+                .then(res => {
+                    console.log('[Sheets] Resposta do Apps Script (' + res.status + '):', res.txt);
+                    return true;
+                })
+                .catch(err => {
+                    this.ultimoErro = err;
+                    console.error('[Sheets] Falha no envio do score:', err);
+                    return false;
+                })
+                .then(result => {
+                    this.enviandoScore = false;
+                    return result;
+                });
+            },
+
+            // GET do ranking: normaliza chaves, filtra inválidos/zerados e ordena por pontuação decrescente
+            async buscarRanking() {
+                const url = CALANGO_SHEETS_URL + '?action=ranking&t=' + Date.now();
+                const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
+                const txt = await resp.text();
+                let data;
+                try { data = JSON.parse(txt); } catch (e) { return []; }
+
+                if (data && !Array.isArray(data)) {
+                    data = data.ranking || data.rows || data.data || data.entries || data.records || [];
+                }
+                if (!Array.isArray(data)) return [];
+
+                const lista = [];
+                for (let i = 0; i < data.length; i++) {
+                    const r = data[i];
+                    let jogador = '', pontuacao = 0, nivel = 1;
+                    if (Array.isArray(r)) {
+                        jogador = (r[1] !== undefined && r[1] !== null) ? r[1] : r[0];
+                        pontuacao = r[2];
+                        nivel = r[3];
+                    } else if (r && typeof r === 'object') {
+                        jogador = this._pick(r, ['jogador', 'Jogador', 'Jogador (Nick)', 'nick', 'playerName', 'name', 'Nome'], '');
+                        pontuacao = this._pick(r, ['pontuacao', 'Pontuacao', 'score', 'highScore', 'points'], 0);
+                        nivel = this._pick(r, ['nivel', 'nivelAlcancado', 'Nivel_Alcancado', 'Nivel', 'level'], 1);
+                    } else { continue; }
+
+                    jogador = String(jogador === undefined || jogador === null ? '' : jogador).trim();
+                    pontuacao = Math.floor(Number(pontuacao));
+                    nivel = Math.floor(Number(nivel));
+                    if (!jogador) continue;
+                    if (!isFinite(pontuacao) || pontuacao <= 0) continue;
+                    if (!isFinite(nivel) || nivel < 1) nivel = 1;
+                    lista.push({ jogador: jogador, pontuacao: pontuacao, nivel: nivel });
+                }
+
+                lista.sort((a, b) => b.pontuacao - a.pontuacao);
+                return lista;
+            }
         };
 
         const CrazyGamesEngine = {
@@ -1116,17 +1262,9 @@
                     console.error("[CrazyGames] Score Submission error:", e);
                 }
 
-                try {
-                    const payload = { action: 'score', score: score, playerName: gameData.playerName || 'CalangoX', timestamp: new Date().toISOString() };
-                    // Usando form-urlencoded para evitar bloqueios de CORS preflight no Google Apps Script com no-cors
-                    fetch('https://script.google.com/macros/s/AKfycby0hJ1Whdka1DoY-k3N-0vJ3a3wGeAyZ4s1QgznhP114CS-7ZtJFbE-L_IJKJDhg8IWLQ/exec', {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        body: JSON.stringify(payload)
-                    });
-                } catch (err) {
-                    console.error("Erro ao enviar score:", err);
-                }
+                // O envio para o Google Sheets é centralizado em CalangoSheets.enviarScore()
+                // (chamado por GameBridge.submitScore), garantindo payload { jogador, pontuacao, nivel }
+                // e envio único por partida.
             },
 
             async cloudSave(data) {
@@ -1137,17 +1275,9 @@
                     }
                 } catch (e) {}
 
-                // Sincroniza com o Banco de Dados Google Sheets
-                try {
-                    const payload = { action: 'save', playerName: gameData.playerName || 'CalangoX', ...data, timestamp: new Date().toISOString() };
-                    fetch('https://script.google.com/macros/s/AKfycby0hJ1Whdka1DoY-k3N-0vJ3a3wGeAyZ4s1QgznhP114CS-7ZtJFbE-L_IJKJDhg8IWLQ/exec', {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        body: JSON.stringify(payload)
-                    });
-                } catch (err) {
-                    console.error("Erro ao salvar dados na nuvem:", err);
-                }
+                // NÃO envia mais para o Apps Script: o endpoint /exec grava linhas na aba "Ranking",
+                // e cada saveData() gerava registros com valores padrão ("Jogador", 0, 1).
+                // O progresso continua salvo em localStorage + CrazyGames Cloud.
             },
 
             async cloudLoad() {
@@ -3949,6 +4079,8 @@
             
             // Inicia na fase escolhida (Checkpoint)
             currentStage = selectedStage;
+            // Libera o envio de pontuação para esta nova partida (envio único)
+            try { CalangoSheets.resetPartida(); } catch (e) {}
             score = (currentStage - 1) * 1000;
             GAME_SPEED_START = (currentMode === 'expert' ? 14 : 10) + (currentStage - 1) * 2; 
             gameSpeed = GAME_SPEED_START;            
@@ -4703,8 +4835,6 @@
             dino.moveLeft = false; dino.moveRight = false; 
             if (score > gameData.highScore) {
                 gameData.highScore = score;
-                // Envia para o Leaderboard
-                GameBridge.submitScore(Math.floor(score));
                 saveData();
             }
             document.getElementById('finalScore').innerText = `PONTOS: ${Math.floor(score)}`;
@@ -4714,7 +4844,8 @@
             document.getElementById('btnPause').classList.add('hidden'); 
             
             GameBridge.gameplayStop();
-            GameBridge.submitScore(Math.floor(score));
+            // Envio ÚNICO por partida (payload { jogador, pontuacao, nivel }) — flag interna bloqueia duplicatas
+            GameBridge.submitScore(Math.floor(score), currentStage);
             setTimeout(updateMiniRankingWidget, 1500);
         }
 
@@ -4917,27 +5048,31 @@
             }
         }
 
+        function escapeRankingText(str) {
+            return String(str === undefined || str === null ? '' : str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
         // Mini widget de ranking dinâmico ao iniciar
         async function updateMiniRankingWidget() {
+            const fallback = `<span class="text-yellow-400 truncate">1º ${escapeRankingText(gameData.playerName || 'Você')}: ${Math.floor(gameData.highScore)}</span>`;
             try {
-                // Adiciona parâmetro randômico anti-cache para garantir leitura em tempo real
-                const res = await fetch('https://script.google.com/macros/s/AKfycby0hJ1Whdka1DoY-k3N-0vJ3a3wGeAyZ4s1QgznhP114CS-7ZtJFbE-L_IJKJDhg8IWLQ/exec?action=ranking&t=' + Date.now());
-                const list = await res.json();
+                // GET com anti-cache, normalizado e ordenado por pontuação decrescente
+                const list = await CalangoSheets.buscarRanking();
                 if (Array.isArray(list) && list.length > 0) {
-                    const top3 = list.slice(0, 2);
+                    const top2 = list.slice(0, 2);
                     let html = '';
-                    top3.forEach((item, index) => {
+                    top2.forEach((item, index) => {
                         const medal = index === 0 ? '👑' : '🥈';
-                        const scoreNum = item.score || item.highScore || 0;
-                        const nameStr = item.name || item.playerName || 'Calango';
-                        html += `<div class="flex justify-between w-full px-1"><span class="truncate max-w-[65px]">${medal} ${nameStr}</span><span class="text-yellow-400 font-bold">${scoreNum}</span></div>`;
+                        html += `<div class="flex justify-between w-full px-1"><span class="truncate max-w-[65px]">${medal} ${escapeRankingText(item.jogador)}</span><span class="text-yellow-400 font-bold">${item.pontuacao}</span></div>`;
                     });
                     document.getElementById('miniRankingList').innerHTML = html;
                 } else {
-                    document.getElementById('miniRankingList').innerHTML = `<span class="text-yellow-400 truncate">1º ${gameData.playerName || 'Você'}: ${gameData.highScore}</span>`;
+                    document.getElementById('miniRankingList').innerHTML = fallback;
                 }
             } catch (e) {
-                document.getElementById('miniRankingList').innerHTML = `<span class="text-yellow-400 truncate">1º ${gameData.playerName || 'Você'}: ${gameData.highScore}</span>`;
+                document.getElementById('miniRankingList').innerHTML = fallback;
             }
         }
 
@@ -4951,14 +5086,13 @@
                 </div>
             `;
 
-            fetch('https://script.google.com/macros/s/AKfycby0hJ1Whdka1DoY-k3N-0vJ3a3wGeAyZ4s1QgznhP114CS-7ZtJFbE-L_IJKJDhg8IWLQ/exec?action=ranking&t=' + Date.now())
-                .then(res => res.json())
+            CalangoSheets.buscarRanking()
                 .then(list => {
                     if (Array.isArray(list) && list.length > 0) {
                         let html = '';
                         list.forEach((r, idx) => {
-                            let scoreVal = r.score || r.highScore || 0;
-                            let playerName = r.name || r.playerName || 'Calango';
+                            let scoreVal = r.pontuacao;
+                            let playerName = escapeRankingText(r.jogador);
                             let badgeColor = idx === 0 ? 'text-yellow-400 bg-yellow-500/20 border-yellow-500/40' : (idx === 1 ? 'text-slate-300 bg-slate-500/20 border-slate-500/40' : (idx === 2 ? 'text-amber-600 bg-amber-500/20 border-amber-500/40' : 'text-white/70 bg-white/5 border-white/10'));
                             let medal = idx === 0 ? '👑 1º' : (idx === 1 ? '🥈 2º' : (idx === 2 ? '🥉 3º' : `${idx + 1}º`));
                             html += `
