@@ -114,21 +114,36 @@
         #portraitOverlay {
             display: none;
             position: fixed;
-            inset: 0;
-            background: radial-gradient(circle, #0f172a 0%, #020617 100%);
-            z-index: 999999;
-            flex-direction: column;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: auto;
+            max-width: 92vw;
+            background: rgba(2, 6, 23, 0.82);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            border-radius: 9999px;
+            z-index: 40;
+            pointer-events: none;
+            flex-direction: row;
             align-items: center;
             justify-content: center;
+            gap: 8px;
             color: #ffffff;
             font-family: 'Press Start 2P', system-ui, sans-serif;
             text-align: center;
-            padding: 2rem;
+            padding: 6px 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
         }
         @media (orientation: portrait) {
             #portraitOverlay {
                 display: flex !important;
+                animation: portraitBannerFade 6s ease-in-out forwards;
             }
+        }
+        @keyframes portraitBannerFade {
+            0% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
         }
         .rotate-device-animation {
             width: 80px;
@@ -335,12 +350,11 @@
 
     <!-- Portrait Warning Overlay -->
     <div id="portraitOverlay">
-        <svg class="rotate-device-animation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="rotate-device-animation" style="width:16px;height:16px;flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="5" y="2" width="14" height="20" rx="2" transform="rotate(90 12 12)"></rect>
             <path d="M12 18h.01"></path>
         </svg>
-        <h2 class="text-xl font-bold uppercase tracking-wide text-yellow-400 mb-2" t="rotate_title">GIRE A TELA</h2>
-        <p class="text-[10px] opacity-80 leading-relaxed max-w-sm uppercase" t="rotate_desc">Por favor, vire o dispositivo para o modo paisagem para jogar.</p>
+        <span class="text-[8px] font-bold uppercase tracking-wide text-yellow-400">Gire a tela para uma melhor experiência 📱</span>
     </div>
 
     <!-- Layout Customizer Overlay / Toolbar -->
@@ -1470,7 +1484,7 @@
             
             // Exige o apelido do jogador na primeira visita ao jogo
             if (!isNicknameConfirmed()) {
-                setTimeout(() => { if (!isNicknameConfirmed()) openNickModal(); }, 500);
+                setTimeout(() => { if (!isNicknameConfirmed()) openNickModal(); }, 1500);
             }
 
             // Inicia o SDK após carregar os dados locais
@@ -4675,7 +4689,8 @@
             });
 
             // Layer 3: Organic Morros (Enhanced 3D Shading)
-            if (false && mountains) {
+            /* [removido] montanhas de meio-plano (pesadas) - desativadas para performance */
+            if (false) {
                 m.x -= gameSpeed * parallaxLayers[2].speed * timeScale; if (m.x + m.w < 0) { m.x = Math.max(...mountains.map(mo => mo.x)) + 60 + Math.random()*100; }
                 
                 let midX = m.x + m.w / 2;
@@ -4697,7 +4712,7 @@
                 // Shadow overlay
                 ctx.fillStyle = isLightLeft ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.15)';
                 ctx.beginPath(); ctx.ellipse(m.x + (isLightLeft ? m.w*0.4 : m.w*0.6), GROUND_Y + 10, m.w*0.8, m.h*0.9, 0, 0, Math.PI, true); ctx.fill();
-            });
+            }
 
             // 3. Wavy Parallax Sand Dunes & Soil Layer
             let steps = 10;
