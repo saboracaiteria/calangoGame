@@ -693,6 +693,7 @@
             const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(navigator.userAgent) || ('ontouchstart' in window) || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
             if (!isMobile) return;
             try {
+                const docEl = document.documentElement;
                 if (docEl.requestFullscreen) {
                     docEl.requestFullscreen().catch((err) => { console.log("RequestFullscreen failed:", err); });
                 } else if (docEl.webkitRequestFullscreen) {
@@ -4139,6 +4140,8 @@
         // LÓGICA DO JOGO E EVENTOS
         // ==========================================
         function startGame(mode) {
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(navigator.userAgent) || ('ontouchstart' in window) || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
+            if (isMobile) { requestFullscreenMobile(); }
             loadData();
             if (!isNicknameConfirmed()) {
                 pendingStartMode = mode || currentMode || 'normal';
@@ -4146,10 +4149,7 @@
                 return;
             }
             // Fullscreen apenas em mobile ao iniciar
-            const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(navigator.userAgent) || ('ontouchstart' in window) || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
-            if (isMobileDevice) {
-                requestFullscreenMobile();
-            }
+            // Fullscreen acionado no inicio (mobile)
             currentMode = mode || currentMode; 
             document.getElementById('startScreen').classList.add('hidden');
             document.getElementById('gameOverScreen').classList.add('hidden');
