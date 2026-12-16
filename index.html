@@ -110,40 +110,46 @@
             border-color: rgba(255, 255, 255, 0.2) !important;
         }
 
-        /* Portrait Warning Overlay */
+        /* Portrait Warning Overlay — bloqueio total em modo retrato */
         #portraitOverlay {
             display: none;
             position: fixed;
-            top: 8px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: auto;
-            max-width: 92vw;
-            background: rgba(2, 6, 23, 0.82);
-            border: 1px solid rgba(251, 191, 36, 0.45);
-            border-radius: 9999px;
-            z-index: 40;
-            pointer-events: none;
-            flex-direction: row;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            background: rgba(2, 6, 23, 0.97);
+            backdrop-filter: blur(12px);
+            z-index: 999999;
+            pointer-events: all;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 18px;
             color: #ffffff;
             font-family: 'Press Start 2P', system-ui, sans-serif;
             text-align: center;
-            padding: 6px 12px;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            padding: 24px;
+            box-sizing: border-box;
         }
         @media (orientation: portrait) {
             #portraitOverlay {
                 display: flex !important;
-                animation: portraitBannerFade 6s ease-in-out forwards;
             }
         }
-        @keyframes portraitBannerFade {
-            0% { opacity: 1; }
-            80% { opacity: 1; }
-            100% { opacity: 0; visibility: hidden; }
+        #portraitOverlay .portrait-title {
+            font-size: clamp(12px, 4vw, 18px);
+            font-weight: 900;
+            color: #fbbf24;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1.5;
+        }
+        #portraitOverlay .portrait-sub {
+            font-size: clamp(8px, 2.6vw, 11px);
+            color: #cbd5e1;
+            line-height: 1.6;
+            max-width: 260px;
         }
         .rotate-device-animation {
             width: 80px;
@@ -350,11 +356,12 @@
 
     <!-- Portrait Warning Overlay -->
     <div id="portraitOverlay">
-        <svg class="rotate-device-animation" style="width:16px;height:16px;flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="rotate-device-animation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="5" y="2" width="14" height="20" rx="2" transform="rotate(90 12 12)"></rect>
             <path d="M12 18h.01"></path>
         </svg>
-        <span class="text-[8px] font-bold uppercase tracking-wide text-yellow-400">Gire a tela para uma melhor experiência 📱</span>
+        <div class="portrait-title">📱 Gire o dispositivo</div>
+        <div class="portrait-sub">Calango Run Deluxe é jogado na horizontal. Gire a tela para continuar.</div>
     </div>
 
     <!-- Layout Customizer Overlay / Toolbar -->
