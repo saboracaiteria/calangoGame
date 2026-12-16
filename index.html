@@ -497,9 +497,13 @@
                         <span class="text-[5px] opacity-40 uppercase">COMPARTILHAR</span>
                         <span class="text-[7px] tracking-widest uppercase">CONVIDAR</span>
                     </button>
-                    <button onclick="openShop()" class="py-1.5 bg-white/5 hover:bg-white/10 text-white font-bold rounded-lg border border-white/5 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center col-span-2">
+                    <button onclick="openShop()" class="py-1.5 bg-white/5 hover:bg-white/10 text-white font-bold rounded-lg border border-white/5 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center">
                         <span class="text-[5px] opacity-40 uppercase">VISUAIS</span>
                         <span class="text-[7px] tracking-widest uppercase">LOJA</span>
+                    </button>
+                    <button id="graphicsToggleBtn" onclick="toggleGraphics()" class="py-1.5 bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-400 font-bold rounded-lg border border-yellow-500/30 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center col-span-2">
+                        <span class="text-[5px] opacity-40 uppercase">PERFORMANCE</span>
+                        <span id="graphicsToggleText" class="text-[7px] tracking-widest uppercase">⚡ GRÁFICO: BAIXO</span>
                     </button>
                 </div>
                 <button id="btnFullscreen" onclick="requestFullscreenMobile()" class="w-full py-2 bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-white font-black rounded-xl border-b-4 border-amber-800 active:border-b-0 active:translate-y-[4px] active:scale-[0.98] transition-all duration-75 text-[8px] uppercase tracking-widest mt-2 flex items-center justify-center gap-2">
@@ -1375,6 +1379,7 @@
             highestStage: 1,
             xp: 0,
             level: 1,
+            graphics: 'low',
             playerName: 'Calango_' + Math.floor(Math.random() * 9000 + 1000),
             unlocked: ['skin_verde', 'hat_none', 'eff_default'],
             eqSkin: 'skin_verde',
@@ -1484,6 +1489,7 @@
                 const nickAtual = String(gameData.playerName || '').trim();
                 nickBannerName.innerText = nickAtual || 'Definir apelido';
             }
+            updateGraphicsUI();
             
             // Atualiza nível no Menu
             const scoreEl = document.getElementById('menuHighScore');
@@ -5163,6 +5169,25 @@
         function changePlayerNickname() {
             pendingStartMode = null;
             openNickModal();
+        }
+
+        function toggleGraphics() {
+            gameData.graphics = (gameData.graphics === 'high') ? 'low' : 'high';
+            saveData();
+            updateGraphicsUI();
+        }
+
+        function updateGraphicsUI() {
+            const btnText = document.getElementById('graphicsToggleText');
+            const btn = document.getElementById('graphicsToggleBtn');
+            if (!btnText || !btn) return;
+            if (gameData.graphics === 'high') {
+                btnText.innerText = '✨ GRÁFICO: ALTO (BONITO)';
+                btn.className = 'py-1.5 bg-purple-500/20 hover:bg-purple-500/40 text-purple-300 font-bold rounded-lg border border-purple-500/30 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center col-span-2';
+            } else {
+                btnText.innerText = '⚡ GRÁFICO: BAIXO (RÁPIDO)';
+                btn.className = 'py-1.5 bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-400 font-bold rounded-lg border border-yellow-500/30 transition-all active:scale-95 active:translate-y-[1px] flex flex-col items-center justify-center col-span-2';
+            }
         }
 
         function escapeRankingText(str) {
