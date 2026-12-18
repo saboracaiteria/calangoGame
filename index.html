@@ -5041,9 +5041,9 @@
         const btnJump = document.getElementById('btnJump'), btnDuck = document.getElementById('btnDuck');
         const btnLeft = document.getElementById('btnLeft'), btnRight = document.getElementById('btnRight');
         
-        btnJump.addEventListener('touchstart', (e) => { e.preventDefault(); if (typeof requestFullscreenMobile === 'function') requestFullscreenMobile(); if (gameActive) dino.jump(); });
+        btnJump.addEventListener('touchstart', (e) => { e.preventDefault(); if (gameActive) dino.jump(); });
         btnJump.addEventListener('touchend', (e) => { e.preventDefault(); if (gameActive) dino.stopJump(); });
-        btnJump.addEventListener('mousedown', (e) => { e.preventDefault(); if (typeof requestFullscreenMobile === 'function') requestFullscreenMobile(); if (gameActive) dino.jump(); });
+        btnJump.addEventListener('mousedown', (e) => { e.preventDefault(); if (gameActive) dino.jump(); });
         btnJump.addEventListener('mouseup', (e) => { e.preventDefault(); if (gameActive) dino.stopJump(); });
 
         btnDuck.addEventListener('touchstart', (e) => { e.preventDefault(); if (gameActive) dino.duck(true); });
