@@ -735,9 +735,10 @@
         function loadCustomLayout() {
             // Limpa posições salvas antigas (quebravam os botões) uma única vez
             try {
-                if (!localStorage.getItem('layout_v3_ok')) {
+                if (!localStorage.getItem('layout_v4_ok')) {
                     customizedElementIds.forEach(id => localStorage.removeItem('layout_' + id));
-                    localStorage.setItem('layout_v3_ok', '1');
+                    localStorage.removeItem('layout_v3_ok');
+                    localStorage.setItem('layout_v4_ok', '1');
                 }
             } catch (e) {}
             if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
@@ -750,13 +751,17 @@
                 if (!el) return;
                 const saved = localStorage.getItem('layout_' + id);
                 if (saved) {
-                    hasCustom = true;
                     try {
                         const config = JSON.parse(saved);
-                        el.style.left = config.left;
-                        el.style.top = config.top;
-                        el.style.bottom = config.bottom || 'auto';
-                        el.style.right = config.right || 'auto';
+                        // Só aplica posição salva se ela existir de verdade (evita botões indo para o canto)
+                        const hasPos = !!(config.left || config.top);
+                        if (hasPos) {
+                            hasCustom = true;
+                            el.style.left = config.left || 'auto';
+                            el.style.top = config.top || 'auto';
+                            el.style.bottom = config.bottom || 'auto';
+                            el.style.right = config.right || 'auto';
+                        }
                         el.style.transform = `scale(${config.scale || 1})`;
                         el.dataset.scale = config.scale || 1;
                     } catch (e) {
@@ -833,14 +838,19 @@
                         el.onclick = null;
                     }
                     
-                    const config = {
-                        left: el.style.left,
-                        top: el.style.top,
-                        bottom: el.style.bottom,
-                        right: el.style.right,
-                        scale: parseFloat(el.dataset.scale) || 1
-                    };
-                    localStorage.setItem('layout_' + id, JSON.stringify(config));
+                    // Só salva se o elemento foi realmente movido (tem left/top inline)
+                    if (el.style.left || el.style.top) {
+                        const config = {
+                            left: el.style.left,
+                            top: el.style.top,
+                            bottom: el.style.bottom,
+                            right: el.style.right,
+                            scale: parseFloat(el.dataset.scale) || 1
+                        };
+                        localStorage.setItem('layout_' + id, JSON.stringify(config));
+                    } else {
+                        localStorage.removeItem('layout_' + id);
+                    }
                 });
                 
                 // Se o jogo estava ativo, volta para a tela de pause
